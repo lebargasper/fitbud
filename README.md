@@ -93,7 +93,7 @@ Uporabnik dobi:
 - Express.js
 
 **Baza:**
-- PostgreSQL ali Firebase
+- Mongodb
 
 **API-ji:**
 - AccuWeather / OpenWeather
