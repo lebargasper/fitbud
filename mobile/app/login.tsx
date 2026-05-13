@@ -25,24 +25,24 @@ export const deleteToken = async () => {
 };
 
 export default function Login() {
-    const [email, setEmail] = useState("");
+    const [username, setusername] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
 
     const handleLogin = async () => {
-        if (!email || !password) {
-            Alert.alert("Error", "Email and password are required");
+        if (!username || !password) {
+            Alert.alert("Error", "username and password are required");
             return;
         }
 
         setLoading(true);
         try {
-            const response = await fetch("http://10.0.2.2:3000/user/login", {
+            const response = await fetch("http://192.168.1.15:3000/users/login", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({ email, password }),
+                body: JSON.stringify({ username, password }),
             });
 
             const data = await response.json();
@@ -76,10 +76,9 @@ export default function Login() {
                 <Text style={styles.subtitle}>Sign in to your account</Text>
                 <TextInput
                     style={styles.input}
-                    placeholder="Email"
-                    value={email}
-                    onChangeText={setEmail}
-                    keyboardType="email-address"
+                    placeholder="username"
+                    value={username}
+                    onChangeText={setusername}
                     autoCapitalize="none"
                 />
                 <TextInput

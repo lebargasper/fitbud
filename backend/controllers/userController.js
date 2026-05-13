@@ -1,4 +1,5 @@
 var userModel = require("../models/userModel.js");
+var jwt = require("jsonwebtoken")
 
 /**
  * userController.js
@@ -63,7 +64,9 @@ module.exports = {
                 });
             }
 
-            return res.status(201).json(user);
+            return res.status(201).json({
+                message: "User created"
+            });
         });
     },
 
@@ -122,14 +125,6 @@ module.exports = {
         });
     },
 
-    showRegister: function(req, res){
-        res.render('user/register');
-    },
-
-    showLogin: function(req, res){
-        res.render('user/login');
-    },
-
     login: function(req, res, next){
         userModel.authenticate(req.body.username, req.body.password, function(err, user){
             if(err || !user){
@@ -137,14 +132,31 @@ module.exports = {
                 err.status = 401;
                 return next(err);
             }
-            req.session.userId = user._id;
-            res.redirect('/users/profile');
-            //return res.json(user);
+
+            const token = jwt.sign({
+                userId: user._id,
+                username: user.username
+            },
+                process.env.JWT_SECRET,{
+                    expiresIn: "7d"
+                }
+            );
+
+            //res.redirect('/users/profile');
+            return res.json({
+                message: "Login successful",
+                token: token,
+                user: {
+                    id: user._id,
+                    username: user.username,
+                    email: user.email
+                }
+            });
         });
     },
 
     profile: function(req, res,next){
-        userModel.findById(req.session.userId)
+        userModel.findById(req.user.userId)
         .exec(function(error, user){
             if(error){
                 return next(error);
@@ -154,23 +166,10 @@ module.exports = {
                     err.status = 400;
                     return next(err);
                 } else{
-                    return res.render('user/profile', user);
-                    //return res.json(user);
+                    //return res.render('user/profile', user);
+                    return res.json(user);
                 }
             }
         });  
     },
-
-    logout: function(req, res, next){
-        if(req.session){
-            req.session.destroy(function(err){
-                if(err){
-                    return next(err);
-                } else{
-                    return res.redirect('/');
-                    //return res.status(201).json({});
-                }
-            });
-        }
-    }
 };
