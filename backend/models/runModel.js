@@ -1,0 +1,48 @@
+var mongoose = require("mongoose");
+var Schema = mongoose.Schema;
+
+var runchema = new Schema(
+    {
+        userId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+        },
+
+        startTime: {
+            type: Date,
+            default: Date.now,
+        },
+
+        endTime: {
+            type: Date,
+            default: null,
+        },
+
+        status: {
+            type: String,
+            enum: ["active", "finished"],
+            default: "active",
+        },
+
+        summary: {
+            distanceMeters: {
+                type: Number,
+                default: 0,
+            },
+            avgSpeed: {
+                type: Number,
+                default: 0,
+            },
+            avgHeartRate: {
+                type: Number,
+                default: 0,
+            },
+        },
+    },
+    {
+        timestamps: true,
+    },
+);
+
+module.exports = mongoose.model("run", runchema);
