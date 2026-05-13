@@ -3,6 +3,7 @@ var express = require("express");
 var path = require("path");
 var cookieParser = require("cookie-parser");
 var logger = require("morgan");
+var cors = require("cors");
 
 var dotenv = require("dotenv");
 dotenv.config();
@@ -34,27 +35,16 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
-
-var session = require('express-session');
-var { MongoStore } = require('connect-mongo');
-
-app.use(session({
-    secret: 'work hard',
-    resave: false,
-    saveUninitialized: false,
-    store: MongoStore.create({
-        mongoUrl: mongoDB
-    })
-}));
-//Shranimo sejne spremenljivke v locals
-//Tako lahko do njih dostopamo v vseh view-ih (glej layout.hbs)
-app.use(function (req, res, next) {
-    res.locals.session = req.session;
-    next();
-    });
+app.use(
+    cors({
+        origin: "*", // za dev
+        methods: ["GET", "POST", "PUT", "DELETE"],
+        allowedHeaders: ["Content-Type", "Authorization"],
+    }),
+);
 
 app.use("/", indexRouter);
-app.use("/users", userRouter);
+app.use("/user", userRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
