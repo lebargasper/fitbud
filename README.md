@@ -67,7 +67,7 @@ Backend API bo:
 - generiral priporočila vadbe
 
 Shranjevanje:
-- PostgreSQL ali Firebase
+- MongoDB
 
 ---
 
