@@ -1,7 +1,8 @@
 var mongoose = require("mongoose");
 var Schema = mongoose.Schema;
+var bcrypt = require("bcrypt");
 
-var userchema = new Schema(
+var userSchema = new Schema(
     {
         email: {
             type: String,
@@ -29,7 +30,7 @@ var userchema = new Schema(
     },
 );
 
-userchema.pre("save", function (next) {
+userSchema.pre("save", function (next) {
     var user = this;
     bcrypt.hash(user.password, 10, function (err, hash) {
         if (err) {
@@ -40,8 +41,8 @@ userchema.pre("save", function (next) {
     });
 });
 
-userchema.statics.authenticate = function (username, password, callback) {
-    User.findOne({ username: username }).exec(function (err, user) {
+userSchema.statics.authenticate = function (username, password, callback) {
+    this.findOne({ username: username }).exec(function (err, user) {
         if (err) {
             return callback(err);
         } else if (!user) {
@@ -59,4 +60,4 @@ userchema.statics.authenticate = function (username, password, callback) {
     });
 };
 
-module.exports = mongoose.model("user", userchema);
+module.exports = mongoose.model("user", userSchema);
