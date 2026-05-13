@@ -25,7 +25,7 @@ export const deleteToken = async () => {
 };
 
 export default function Login() {
-    const [username, setusername] = useState("");
+    const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
 
@@ -37,13 +37,16 @@ export default function Login() {
 
         setLoading(true);
         try {
-            const response = await fetch("http://192.168.1.15:3000/users/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
+            const response = await fetch(
+                `http://${process.env.EXPO_PUBLIC_BACKEND_IP}:3000/user/login`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ username, password }),
                 },
-                body: JSON.stringify({ username, password }),
-            });
+            );
 
             const data = await response.json();
 
@@ -57,7 +60,7 @@ export default function Login() {
 
             await saveToken(data.token);
 
-            console.log("Logged in successfully");
+            router.replace("/test/hello");
         } catch (error) {
             Alert.alert("Error", "Network error, please try again");
             console.error("Network error:", error);
@@ -74,23 +77,24 @@ export default function Login() {
             <View style={styles.form}>
                 <Text style={styles.title}>Welcome Back</Text>
                 <Text style={styles.subtitle}>Sign in to your account</Text>
+
                 <TextInput
                     style={styles.input}
-                    placeholder="username"
+                    placeholder="Username"
+                    placeholderTextColor="#111"
                     value={username}
-                    onChangeText={setusername}
+                    onChangeText={setUsername}
                     autoCapitalize="none"
                 />
                 <TextInput
                     style={styles.input}
                     placeholder="Password"
+                    placeholderTextColor="#111"
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry
                 />
-                <TouchableOpacity>
-                    <Text style={styles.forgotText}>Forgot password?</Text>
-                </TouchableOpacity>
+
                 <TouchableOpacity
                     style={[styles.button, loading && styles.buttonDisabled]}
                     onPress={handleLogin}
@@ -100,10 +104,11 @@ export default function Login() {
                         {loading ? "Logging in..." : "Log In"}
                     </Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => router.push("/")}>
-                    <Text style={styles.registerText}>
+
+                <TouchableOpacity onPress={() => router.push("/register")}>
+                    <Text style={styles.linkText}>
                         Don't have an account?{" "}
-                        <Text style={styles.registerLink}>Sign up</Text>
+                        <Text style={styles.linkTextBold}>Sign up</Text>
                     </Text>
                 </TouchableOpacity>
             </View>
@@ -162,13 +167,13 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: "600",
     },
-    registerText: {
+    linkText: {
         textAlign: "center",
         color: "#666",
         fontSize: 14,
         marginTop: 8,
     },
-    registerLink: {
+    linkTextBold: {
         color: "#111",
         fontWeight: "600",
     },

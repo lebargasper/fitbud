@@ -33,13 +33,13 @@ export default function Register() {
         setLoading(true);
         try {
             const response = await fetch(
-                "http://localhost:3000/user/register",
+                `http://${process.env.EXPO_PUBLIC_BACKEND_IP}:3000/user/register`,
                 {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
                     },
-                    body: JSON.stringify({ username, email, password }),
+                    body: JSON.stringify({ username, password, email }),
                 },
             );
 
@@ -55,7 +55,7 @@ export default function Register() {
 
             await SecureStore.setItemAsync("userToken", data.token);
 
-            router.replace("/test/test");
+            router.replace("/test/hello");
         } catch (error) {
             Alert.alert("Error", "Network error, please try again");
             console.error("Network error:", error);
@@ -76,13 +76,15 @@ export default function Register() {
                 <TextInput
                     style={styles.input}
                     placeholder="Username"
+                    placeholderTextColor="#111"
                     value={username}
                     onChangeText={setUsername}
-                    autoCapitalize="words"
+                    autoCapitalize="none"
                 />
                 <TextInput
                     style={styles.input}
                     placeholder="Email"
+                    placeholderTextColor="#111"
                     value={email}
                     onChangeText={setEmail}
                     keyboardType="email-address"
@@ -91,6 +93,7 @@ export default function Register() {
                 <TextInput
                     style={styles.input}
                     placeholder="Password"
+                    placeholderTextColor="#111"
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry
@@ -98,6 +101,7 @@ export default function Register() {
                 <TextInput
                     style={styles.input}
                     placeholder="Confirm Password"
+                    placeholderTextColor="#111"
                     value={confirmPassword}
                     onChangeText={setConfirmPassword}
                     secureTextEntry
@@ -114,9 +118,9 @@ export default function Register() {
                 </TouchableOpacity>
 
                 <TouchableOpacity onPress={() => router.push("/login")}>
-                    <Text style={styles.loginText}>
+                    <Text style={styles.linkText}>
                         Already have an account?{" "}
-                        <Text style={styles.loginLink}>Log in</Text>
+                        <Text style={styles.linkTextBold}>Log in</Text>
                     </Text>
                 </TouchableOpacity>
             </View>
@@ -153,6 +157,13 @@ const styles = StyleSheet.create({
         fontSize: 15,
         backgroundColor: "#fafafa",
     },
+    forgotText: {
+        color: "#111",
+        fontSize: 14,
+        fontWeight: "600",
+        textAlign: "right",
+        marginTop: -4,
+    },
     button: {
         backgroundColor: "#111",
         borderRadius: 10,
@@ -168,13 +179,13 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: "600",
     },
-    loginText: {
+    linkText: {
         textAlign: "center",
         color: "#666",
         fontSize: 14,
         marginTop: 8,
     },
-    loginLink: {
+    linkTextBold: {
         color: "#111",
         fontWeight: "600",
     },

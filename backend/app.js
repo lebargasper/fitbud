@@ -11,7 +11,6 @@ dotenv.config();
 var indexRouter = require("./routes/index");
 var userRouter = require("./routes/userRoutes");
 
-
 var mongoose = require("mongoose");
 mongoose.set("strictQuery", false);
 var mongoDB = process.env.MONGO_DB;
@@ -36,14 +35,16 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
-app.use(cors({
-    origin: "*", // za dev
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"]
-}));
+app.use(
+    cors({
+        origin: "*", // za dev
+        methods: ["GET", "POST", "PUT", "DELETE"],
+        allowedHeaders: ["Content-Type", "Authorization"],
+    }),
+);
 
 app.use("/", indexRouter);
-app.use("/users", userRouter);
+app.use("/user", userRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
