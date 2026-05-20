@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  mqtt-broker:
+    image: eclipse-mosquitto:2.0.15
+    container_name: fitbud-mqtt-broker
+    ports:
+      - "1883:1883" # 1883 za mobile
+      - "9001:9001" # 9001 za frontend
+    volumes:
+      - ./mqtt/config/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - ./mqtt/data:/mosquitto/data
+      - ./mqtt/log:/mosquitto/log
+    restart: always
