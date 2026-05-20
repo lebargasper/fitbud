@@ -1,0 +1,5 @@
+1779305017: mosquitto version 2.0.15 starting
+1779305017: Config loaded from /mosquitto/config/mosquitto.conf.
+1779305017: Opening ipv4 listen socket on port 1883.
+1779305017: Opening websockets listen socket on port 9001.
+1779305017: mosquitto version 2.0.15 running
