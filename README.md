@@ -101,6 +101,28 @@ Uporabnik dobi:
 
 ---
 
+## Zagon strežnika MQTT
+V korenu projekta zaženite ukaz:
+docker-compose up -d
+
+### Integracija MQTT
+Za izpolnitev zahtev o zaznavanju aktivnih uporabnikov sta implementirana mehanizma **Heartbeat** in **Last Will (LWT)**. Vsa statusna sporočila se pošiljajo na isti spodnji topic.
+
+* **Topic:** `fitbud/users/<user_id>/status`
+
+#### 1. Heartbeat (Zaznavanje aktivnih naprav)
+Mobilna aplikacija po uspešni povezavi vsakih 30 sekund pošlje "heartbeat" sporočilo, ki potrjuje, da je uporabnik še vedno aktiven.
+* **Primer JSON sporočila:**
+json
+{
+  "user_id": "user123",
+  "status": "online",
+  "timestamp": "2026-05-20T21:30:00Z",
+  "message": "Device is active"
+}
+
+---
+
 ## Zaključek
 
 FitBud združuje sledenje aktivnosti in pametna vremenska priporočila v eno mobilno aplikacijo. Cilj je enostavna uporaba, boljši pregled treningov in spodbujanje aktivnega življenjskega sloga.
