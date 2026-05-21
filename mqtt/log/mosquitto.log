@@ -3,3 +3,39 @@
 1779305017: Opening ipv4 listen socket on port 1883.
 1779305017: Opening websockets listen socket on port 9001.
 1779305017: mosquitto version 2.0.15 running
+1779369263: mosquitto version 2.0.15 starting
+1779369263: Config loaded from /mosquitto/config/mosquitto.conf.
+1779369263: Opening ipv4 listen socket on port 1883.
+1779369263: Opening ipv6 listen socket on port 1883.
+1779369263: Opening websockets listen socket on port 9001.
+1779369263: mosquitto version 2.0.15 running
+1779369271: mosquitto version 2.0.15 terminating
+1779369271: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1779369274: mosquitto version 2.0.15 starting
+1779369274: Config loaded from /mosquitto/config/mosquitto.conf.
+1779369274: Opening ipv4 listen socket on port 1883.
+1779369274: Opening ipv6 listen socket on port 1883.
+1779369274: Opening websockets listen socket on port 9001.
+1779369274: mosquitto version 2.0.15 running
+1779369671: mosquitto version 2.0.15 terminating
+1779369671: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1779369675: mosquitto version 2.0.15 starting
+1779369675: Config loaded from /mosquitto/config/mosquitto.conf.
+1779369675: Opening ipv4 listen socket on port 1883.
+1779369675: Opening ipv6 listen socket on port 1883.
+1779369675: Opening websockets listen socket on port 9001.
+1779369675: mosquitto version 2.0.15 running
+1779370084: mosquitto version 2.0.15 terminating
+1779370084: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1779370087: mosquitto version 2.0.15 starting
+1779370087: Config loaded from /mosquitto/config/mosquitto.conf.
+1779370087: Opening ipv4 listen socket on port 1883.
+1779370087: Opening ipv6 listen socket on port 1883.
+1779370087: Opening websockets listen socket on port 9001.
+1779370087: mosquitto version 2.0.15 running
+1779370178: New client connected from ::ffff:192.168.65.1:39767 as expo-user123-1126e866 (p2, c1, k30).
+1779370385: Client expo-user123-1126e866 closed its connection.
+1779370975: New client connected from ::ffff:192.168.65.1:38039 as expo-user123-c4c83378 (p2, c1, k30).
+1779370979: Client expo-user123-c4c83378 disconnected.
+1779370998: New client connected from ::ffff:192.168.65.1:29243 as expo-user123-ff4566c8 (p2, c1, k30).
+1779371001: Client expo-user123-ff4566c8 disconnected.

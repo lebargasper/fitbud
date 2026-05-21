@@ -12,6 +12,8 @@ import {
     Alert,
 } from "react-native";
 
+import { connectMQTT } from './services/mqttService';
+
 export const saveToken = async (token: string) => {
     await SecureStore.setItemAsync("userToken", token);
 };
@@ -59,6 +61,7 @@ export default function Login() {
             }
 
             await saveToken(data.token);
+            connectMQTT();
 
             router.replace("/test/hello");
         } catch (error) {
