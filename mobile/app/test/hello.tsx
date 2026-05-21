@@ -1,6 +1,6 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useAuth } from "./_layout";
-import { disconnectMQTT } from '../services/mqttService';
+import { disconnectMQTT } from '../../services/mqttService';
 
 
 export default function Hello() {

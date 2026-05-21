@@ -12,7 +12,7 @@ import {
     Alert,
 } from "react-native";
 
-import { connectMQTT } from './services/mqttService';
+import { connectMQTT } from '../services/mqttService';
 
 export const saveToken = async (token: string) => {
     await SecureStore.setItemAsync("userToken", token);
