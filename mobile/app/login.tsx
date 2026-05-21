@@ -61,7 +61,7 @@ export default function Login() {
             }
 
             await saveToken(data.token);
-            connectMQTT();
+            connectMQTT(data.user.id);
 
             router.replace("/test/hello");
         } catch (error) {

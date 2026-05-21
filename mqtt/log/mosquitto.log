@@ -39,3 +39,20 @@
 1779370979: Client expo-user123-c4c83378 disconnected.
 1779370998: New client connected from ::ffff:192.168.65.1:29243 as expo-user123-ff4566c8 (p2, c1, k30).
 1779371001: Client expo-user123-ff4566c8 disconnected.
+1779371293: New connection from ::1:38888 on port 1883.
+1779371293: New client connected from ::1:38888 as auto-305ADA0E-28AA-190E-529D-311240DF69DA (p2, c1, k60).
+1779371316: New client connected from ::ffff:192.168.65.1:44251 as expo-user123-fa2cdb6e (p2, c1, k30).
+1779371327: Client expo-user123-fa2cdb6e closed its connection.
+1779371374: Client auto-305ADA0E-28AA-190E-529D-311240DF69DA disconnected.
+1779371663: New connection from ::1:33534 on port 1883.
+1779371663: New client connected from ::1:33534 as auto-10256FBF-739E-510A-F5D6-B0967923FD35 (p2, c1, k60).
+1779371827: New client connected from ::ffff:192.168.65.1:42920 as expo-undefined-e4eef5a9 (p2, c1, k30).
+1779371887: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1779372029: Client expo-undefined-e4eef5a9 closed its connection.
+1779372049: New client connected from ::ffff:192.168.65.1:54582 as expo-undefined-b2567bfe (p2, c1, k30).
+1779372075: Client expo-undefined-b2567bfe disconnected.
+1779372082: New client connected from ::ffff:192.168.65.1:19630 as expo-undefined-5d1f624f (p2, c1, k30).
+1779372135: Client expo-undefined-5d1f624f disconnected.
+1779372139: New client connected from ::ffff:192.168.65.1:63493 as expo-6a04793dace67e76cbadbf86-d11a40b3 (p2, c1, k30).
+1779372281: Client expo-6a04793dace67e76cbadbf86-d11a40b3 disconnected.
+1779372349: Client auto-10256FBF-739E-510A-F5D6-B0967923FD35 disconnected.
