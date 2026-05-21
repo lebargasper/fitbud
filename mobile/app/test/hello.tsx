@@ -1,13 +1,21 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useAuth } from "./_layout";
+import { disconnectMQTT } from '../../services/mqttService';
+
 
 export default function Hello() {
     const { logout } = useAuth();
 
+    const handleLogout = async () => {
+        disconnectMQTT();
+        
+        await logout();
+    };
+
     return (
         <View style={styles.container}>
             <Text style={styles.text}>Hello World, you are logged in!</Text>
-            <TouchableOpacity style={styles.button} onPress={logout}>
+            <TouchableOpacity style={styles.button} onPress={handleLogout}>
                 <Text style={styles.buttonText}>Log Out</Text>
             </TouchableOpacity>
         </View>
