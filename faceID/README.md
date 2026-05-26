@@ -28,6 +28,7 @@ FaceID/
 
 ```bash
 pip install opencv-python numpy Pillow
+py -m pip install opencv-python numpy Pillow
 ```
 
 ---
