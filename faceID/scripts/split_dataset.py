@@ -1,16 +1,3 @@
-"""
-split_dataset.py
-----------------
-Član 1 – FaceID 2FA projekt
-Razdelitev podatkov na train/val/test množice
-
-Skripta prebere augmentirane slike iz data/augmented/,
-jih razdeli v razmerju 70/15/15,
-ter shrani v data/train/, data/val/, data/test/.
-
-Poleg tega ustvari labels.csv z informacijami o vseh slikah.
-"""
-
 import cv2
 import csv
 import random
