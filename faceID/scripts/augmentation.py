@@ -29,7 +29,7 @@ def get_augmentation_pipeline() -> A.Compose:
         A.GaussianBlur(blur_limit=(3, 7), p=0.3),
  
         # gaussian šum
-        A.GaussNoise(p=0.3),
+        A.GaussNoise(var_limit=(2.0, 5.0), p=0.2),
  
         # rahel crop in resize nazaj na originalno velikost
         A.RandomResizedCrop(
