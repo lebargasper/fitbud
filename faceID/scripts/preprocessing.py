@@ -78,6 +78,25 @@ def detect_and_crop_face(image: np.ndarray,
     y2 = min(h, y2 + pad_h)
  
     return image[y1:y2, x1:x2]
+  
+def convert_color_space(image: np.ndarray) -> np.ndarray:
+    return cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+# linearizacija sivinskih vrednosti z CLAH, izbojsa kontrast obraza, ce je slaba osvetlitev
+def equalize_histogram(image: np.ndarray) -> np.ndarray:
+    lab = cv2.cvtColor(image, cv2.COLOR_RGB2LAB)
+    l, a, b = cv2.split(lab)
+ 
+    # CLAHE adaptivni histogram equalization
+    clahe = cv2.createCLAHE(clipLimit=1.0, tileGridSize=(8, 8))
+    l_eq = clahe.apply(l)
+ 
+    lab_eq = cv2.merge([l_eq, a, b])
+    return cv2.cvtColor(lab_eq, cv2.COLOR_LAB2RGB)
+ 
+ 
+def normalize_pixels(image: np.ndarray) -> np.ndarray:
+    return (image.astype(np.float32) / 255.0)
  
 # prebere sliko, zazna obraz, jo pomanjša na OUTPUT_SIZE.
 def preprocess_image(image_path: Path, net: cv2.dnn_Net) -> np.ndarray | None:
@@ -90,9 +109,13 @@ def preprocess_image(image_path: Path, net: cv2.dnn_Net) -> np.ndarray | None:
     if face is None:
         print(f"  [OPOZORILO] Obraz ni zaznan: {image_path.name}")
         return None
- 
-    resized = cv2.resize(face, OUTPUT_SIZE, interpolation=cv2.INTER_AREA)
-    return resized
+    
+    rgb = convert_color_space(face)
+    equalized = equalize_histogram(rgb)
+    resized = cv2.resize(equalized, OUTPUT_SIZE, interpolation=cv2.INTER_AREA)
+    normalized = normalize_pixels(resized)
+
+    return normalized
  
  
 # za vsako osebo v RAW_DIR preobdela vse slike in jih shrani v PROCESSED_DIR.
@@ -128,8 +151,11 @@ def process_all_users():
             processed = preprocess_image(img_path, net)
  
             if processed is not None:
-                out_path = out_folder / img_path.name
-                cv2.imwrite(str(out_path), processed)
+                save_img = (processed * 255.0).astype(np.uint8)
+                save_bgr = cv2.cvtColor(save_img, cv2.COLOR_RGB2BGR)
+ 
+                out_path = out_folder / (img_path.stem + ".png")
+                cv2.imwrite(str(out_path), save_bgr)
                 total_ok += 1
             else:
                 total_err += 1
