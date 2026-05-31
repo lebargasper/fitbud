@@ -16,7 +16,7 @@ function Home() {
           return;
         }
 
-        const response = await fetch('http://localhost:8081/user/profile', {
+        const response = await fetch('http://localhost:3000/user/profile', {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
@@ -61,7 +61,7 @@ function Home() {
       
       <nav className="navbar">
         <div className="navbar-brand">
-          <span className="navbar-logo">💪</span>
+          <span className="navbar-logo"></span>
           <span className="navbar-title">Fitbud</span>
         </div>
         <button className="logout-button" onClick={handleLogout}>
@@ -74,7 +74,7 @@ function Home() {
         <header className="dashboard-header">
           <div>
             <span className="welcome-text">Welcome back,</span>
-            <h1 className="user-name">{user?.username || 'User'} 👋</h1>
+            <h1 className="user-name">{user?.username || 'User'}</h1>
           </div>
           <div className="profile-badge">
             Live Overview
