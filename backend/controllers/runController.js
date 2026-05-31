@@ -104,6 +104,30 @@ module.exports = {
         });
     },
 
+    // POST /run/:id/location
+    location: function (req, res) {
+        const { lat, lng, timestamp } = req.body;
+
+        if (!lat || !lng) return res.status(400).json({ message: "lat and lng are required" });
+
+        RunModel.findOne({ _id: req.params.id }, function (err, run) {
+            if (err) return res.status(500).json({ message: "Error when getting run.", error: err });
+            if (!run) return res.status(404).json({ message: "No such run" });
+            if (run.status !== "active") return res.status(400).json({ message: "Run is not active" });
+
+            run.route.push({
+                lat,
+                lng,
+                timestamp: timestamp ? new Date(timestamp) : new Date(),
+            });
+
+            run.save(function (err, run) {
+                if (err) return res.status(500).json({ message: "Error when saving location", error: err });
+                return res.json({ message: "Location saved", points: run.route.length });
+            });
+        });
+    },
+
     /**
      * runController.update()
      */
