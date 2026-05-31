@@ -25,7 +25,6 @@ function Home() {
       {/* NAVBAR */}
       <nav className="navbar">
         <div className="navbar-brand">
-          <span className="navbar-logo">💪</span>
           <span className="navbar-title">Fitbud</span>
         </div>
         <button className="logout-button" onClick={handleLogout}>
@@ -39,7 +38,7 @@ function Home() {
         <header className="dashboard-header">
           <div>
             <span className="welcome-text">Welcome back,</span>
-            <h1 className="user-name">{userProfile.name} 👋</h1>
+            <h1 className="user-name">{userProfile.name} </h1>
           </div>
           <div className="profile-badge">
             {userProfile.level}

@@ -24,6 +24,42 @@ var userSchema = new Schema(
             type: Date,
             default: null,
         },
+
+        // VSI OSEBNI PODATKI NASTAVLJENI NA PRIVZETO (0 ali prazno)
+        height: {
+            type: Number,
+            default: 0,
+        },
+
+        weight: {
+            type: Number,
+            default: 0,
+        },
+
+        age: {
+            type: Number,
+            default: 0,
+        },
+
+        gender: {
+            type: String,
+            default: "",
+        },
+
+        currentSteps: {
+            type: Number,
+            default: 0,
+        },
+
+        dailyStepGoal: {
+            type: Number,
+            default: 0,
+        },
+
+        workoutsThisWeek: {
+            type: Number,
+            default: 0,
+        },
     },
     {
         timestamps: true,
@@ -32,6 +68,11 @@ var userSchema = new Schema(
 
 userSchema.pre("save", function (next) {
     var user = this;
+
+    if (!user.isModified("password")) {
+        return next();
+    }
+
     bcrypt.hash(user.password, 10, function (err, hash) {
         if (err) {
             return next(err);
