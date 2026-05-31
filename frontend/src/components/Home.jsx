@@ -9,8 +9,24 @@ function Home() {
     dailyGoal: "10,000 steps",
   };
 
+  const handleLogout = () => {
+    alert("Logging out...");
+  };
+
   return (
     <div className="dashboard-container">
+      
+      {/* NAVBAR */}
+      <nav className="navbar">
+        <div className="navbar-brand">
+          <span className="navbar-logo">💪</span>
+          <span className="navbar-title">Fitbud</span>
+        </div>
+        <button className="logout-button" onClick={handleLogout}>
+          Logout
+        </button>
+      </nav>
+
       <div className="dashboard-content">
         
         {/* HEADER */}
@@ -27,7 +43,7 @@ function Home() {
         {/* REŠITEV ZA WEB: MREŽA Z DVEMA STOLPCEMA */}
         <div className="dashboard-grid">
           
-          {/* LEVI STOLPEC: Podatki in Statistika */}
+          {/* LEVI STOLPEC */}
           <div className="grid-column">
             <div className="stats-row">
               <div className="stat-card dark-card">
@@ -59,7 +75,7 @@ function Home() {
             </div>
           </div>
 
-          {/* DESNI STOLPEC: Zemljevid in Gumb za akcijo */}
+          {/* DESNI STOLPEC */}
           <div className="grid-column">
             <div className="map-section">
               <h3 className="main-section-title">Latest Activity Route</h3>
@@ -77,7 +93,7 @@ function Home() {
             </div>
           </div>
 
-        </div> {/* Konec mrežnega sistema */}
+        </div>
 
       </div>
     </div>
