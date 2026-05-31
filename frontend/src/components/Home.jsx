@@ -5,15 +5,20 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-import icon from 'leaflet/dist/images/marker-icon.png';
-import iconShadow from 'leaflet/dist/images/marker-shadow.png';
-let DefaultIcon = L.icon({
-    iconUrl: icon,
-    shadowUrl: iconShadow,
-    iconSize: [25, 41],
-    iconAnchor: [12, 41]
+// Pametna CSS ikona za živo rdečo piko
+const customMarkerIcon = L.divIcon({
+  className: 'custom-gps-marker',
+  html: `<div style="
+    width: 16px; 
+    height: 16px; 
+    background-color: #ff3b30; 
+    border: 3px solid white; 
+    border-radius: 50%; 
+    box-shadow: 0 0 8px rgba(0,0,0,0.5);
+  "></div>`,
+  iconSize: [16, 16],
+  iconAnchor: [8, 8]
 });
-L.Marker.prototype.options.icon = DefaultIcon;
 
 function ChangeMapCenter({ center }) {
   const map = useMap();
@@ -66,7 +71,6 @@ function Home() {
     };
 
     const setupMQTT = (userId) => {
-      // POPRAVEK 1: Uporabimo točen lokalni IP (192.168.1.5), tako kot ga uporablja telefon v logih
       const brokerUrl = 'ws://192.168.1.5:9001'; 
       
       console.log(`Web MQTT: Povezovanje na ${brokerUrl}...`);
@@ -80,10 +84,12 @@ function Home() {
       const topic = `fitbud/users/${userId}/location`;
 
       client.on('connect', () => {
+        console.log(`Spletna stran se naroča na topic: ${topic}`);
         setMqttStatus("Connected. Waiting for device GPS...");
+        
         client.subscribe(topic, (err) => {
           if (!err) {
-            console.log(`Spletna aplikacija uspešno naročena na: ${topic}`);
+            console.log(`Uspešno naročen na: ${topic}`);
           }
         });
       });
@@ -92,20 +98,21 @@ function Home() {
         if (receivedTopic === topic) {
           try {
             const gpsData = JSON.parse(message.toString());
-            console.log("Prejeto MQTT sporočilo na spletu:", gpsData); // Izpis v konzolo brskalnika (F12)
+            console.log("🔥 MQTT SUROWI PODATKI NA SPLETU:", gpsData);
 
-            // POPRAVEK 2: Pametnejše branje koordinat. Poskusimo prebrati direktno ali iz objekta 'coords'
-            let lat = gpsData.latitude || gpsData.coords?.latitude;
-            let lng = gpsData.longitude || gpsData.coords?.longitude;
+            let lat = gpsData.lat || gpsData.latitude || gpsData.coords?.lat;
+            let lng = gpsData.lng || gpsData.longitude || gpsData.coords?.lng;
 
             if (lat && lng) {
-              setLocation({ latitude: lat, longitude: lng });
+              console.log(`Nastavljam koordinate: Lat ${lat}, Lng ${lng}`);
+              setLocation({ latitude: Number(lat), longitude: Number(lng) });
               setMqttStatus("Live Tracking Active 🟢");
             } else {
-              console.warn("MQTT sporočilo nima pravilnih polj za lat/lng:", gpsData);
+              console.warn("Prejeti podatki nimajo prepoznavne lat/lng strukture:", gpsData);
+              setMqttStatus("Data received, format unknown ⚠️");
             }
           } catch (e) {
-            console.error("Napaka pri branju GPS podatkov iz MQTT:", e);
+            console.error("Napaka pri parsiranju JSON-a:", e);
           }
         }
       });
@@ -137,7 +144,6 @@ function Home() {
     return Math.round(steps * 0.04); 
   };
 
-  // Kot začetno točko nastavimo kar tvojo lokacijo iz logov, da zemljevid ne skoči v vodo ob prvem nalaganju
   const defaultCenter = [46.6213, 16.3201];
   const currentCenter = location.latitude && location.longitude 
     ? [location.latitude, location.longitude] 
@@ -152,7 +158,7 @@ function Home() {
       
       <nav className="navbar">
         <div className="navbar-brand">
-          <span className="navbar-logo">💪</span>
+          {/* ODSTRANJEN EMOJI 💪 */}
           <span className="navbar-title">Fitbud</span>
         </div>
         <button className="logout-button" onClick={handleLogout}>
@@ -165,13 +171,15 @@ function Home() {
         <header className="dashboard-header">
           <div>
             <span className="welcome-text">Welcome back,</span>
-            <h1 className="user-name">{user?.username || 'User'} 👋</h1>
+            {/* ODSTRANJENA MAHAJOČA ROKA 👋 */}
+            <h1 className="user-name">{user?.username || 'User'}</h1>
           </div>
           <div className="profile-badge">Live Overview</div>
         </header>
 
         <div className="dashboard-grid">
           
+          {/* LEVI STOLPEC */}
           <div className="grid-column">
             <div className="stats-row">
               <div className="stat-card dark-card">
@@ -213,7 +221,7 @@ function Home() {
             <div className="section-card" style={{ marginTop: '-8px' }}>
               <h3 className="section-title">Weekly Consistency</h3>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <span style={{ fontSize: '32px' }}>🏋️‍♂️</span>
+                {/* ODSTRANJEN EMOJI 🏋️‍♂️ IN POPRAVLJENA DIZAJN STRUKTURA */}
                 <div>
                   <span style={{ fontSize: '20px', fontWeight: '700', display: 'block', color: '#111' }}>
                     {user?.workoutsThisWeek || '0'} workouts
@@ -224,11 +232,12 @@ function Home() {
             </div>
           </div>
 
+          {/* DESNI STOLPEC (ZEMLJEVID) */}
           <div className="grid-column">
             <div className="map-section">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                 <h3 className="main-section-title" style={{ margin: 0 }}>Latest Activity Route</h3>
-                <span style={{ fontSize: '12px', fontWeight: '600', color: '#666', backgroundColor: '#eee', padding: '4px 8px', borderRadius: '12px' }}>
+                <span style={{ fontSize: '12px', fontWeight: '600', color: '#385723', backgroundColor: '#e2f0d9', padding: '4px 8px', borderRadius: '12px' }}>
                   {mqttStatus}
                 </span>
               </div>
@@ -236,7 +245,7 @@ function Home() {
               <div className="map-container" style={{ height: '350px', borderRadius: '16px', overflow: 'hidden', position: 'relative' }}>
                 <MapContainer 
                   center={currentCenter} 
-                  zoom={15} 
+                  zoom={16} 
                   style={{ height: '100%', width: '100%' }}
                 >
                   <TileLayer
@@ -245,7 +254,7 @@ function Home() {
                   />
                   
                   {location.latitude && location.longitude && (
-                    <Marker position={[location.latitude, location.longitude]}>
+                    <Marker position={[location.latitude, location.longitude]} icon={customMarkerIcon}>
                       <Popup>
                         <b>{user?.username || 'User'}</b> is live here!
                       </Popup>
