@@ -1,4 +1,4 @@
-import mqtt from '../../../mqtt';
+import mqtt from 'mqtt';
 import { Buffer } from 'buffer';
 import type { LocationPayload } from "./locationService";
 

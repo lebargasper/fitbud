@@ -1,12 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import mqtt from 'mqtt';
-// Uvoz Leaflet komponent za zemljevid
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-// Popravek za privzete Leaflet ikone, ki se v Reactu včasih ne naložijo pravilno
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 let DefaultIcon = L.icon({
@@ -17,7 +15,6 @@ let DefaultIcon = L.icon({
 });
 L.Marker.prototype.options.icon = DefaultIcon;
 
-// Pomožna komponenta, ki samodejno centrira zemljevid na nove koordinate
 function ChangeMapCenter({ center }) {
   const map = useMap();
   if (center[0] && center[1]) {
@@ -31,7 +28,6 @@ function Home() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // MQTT in lokacijska stanja
   const [location, setLocation] = useState({ latitude: null, longitude: null });
   const [mqttStatus, setMqttStatus] = useState("Connecting to tracking stream...");
   const mqttClientRef = useRef(null);
@@ -57,8 +53,6 @@ function Home() {
         if (response.ok) {
           const data = await response.json();
           setUser(data);
-          
-          // Ko imamo podatke o uporabniku, zaženemo MQTT povezavo z njegovim _id
           setupMQTT(data._id);
         } else {
           localStorage.removeItem('userToken');
@@ -72,8 +66,8 @@ function Home() {
     };
 
     const setupMQTT = (userId) => {
-      // Povežemo se na isti IP kot backend, ampak na port 9001 (kot zahteva prijateljeva koda)
-      const brokerUrl = 'ws://localhost:9001'; 
+      // POPRAVEK 1: Uporabimo točen lokalni IP (192.168.1.5), tako kot ga uporablja telefon v logih
+      const brokerUrl = 'ws://192.168.1.5:9001'; 
       
       console.log(`Web MQTT: Povezovanje na ${brokerUrl}...`);
       const client = mqtt.connect(brokerUrl, {
@@ -98,14 +92,17 @@ function Home() {
         if (receivedTopic === topic) {
           try {
             const gpsData = JSON.parse(message.toString());
-            
-            // Prilagojeno glede na LocationPayload iz telefona
-            if (gpsData.latitude && gpsData.longitude) {
-              setLocation({
-                latitude: gpsData.latitude,
-                longitude: gpsData.longitude
-              });
+            console.log("Prejeto MQTT sporočilo na spletu:", gpsData); // Izpis v konzolo brskalnika (F12)
+
+            // POPRAVEK 2: Pametnejše branje koordinat. Poskusimo prebrati direktno ali iz objekta 'coords'
+            let lat = gpsData.latitude || gpsData.coords?.latitude;
+            let lng = gpsData.longitude || gpsData.coords?.longitude;
+
+            if (lat && lng) {
+              setLocation({ latitude: lat, longitude: lng });
               setMqttStatus("Live Tracking Active 🟢");
+            } else {
+              console.warn("MQTT sporočilo nima pravilnih polj za lat/lng:", gpsData);
             }
           } catch (e) {
             console.error("Napaka pri branju GPS podatkov iz MQTT:", e);
@@ -121,11 +118,9 @@ function Home() {
 
     fetchProfile();
 
-    // Čiščenje MQTT povezave ob zapustitvi strani ali odjavi
     return () => {
       if (mqttClientRef.current) {
         mqttClientRef.current.end();
-        console.log("MQTT povezava na spletni strani zaprta.");
       }
     };
   }, [navigate]);
@@ -142,8 +137,8 @@ function Home() {
     return Math.round(steps * 0.04); 
   };
 
-  // Privzeto središče zemljevida (Ljubljana/Slovenija), dokler telefon ne pošlje pravih koordinat
-  const defaultCenter = [46.0569, 14.5058];
+  // Kot začetno točko nastavimo kar tvojo lokacijo iz logov, da zemljevid ne skoči v vodo ob prvem nalaganju
+  const defaultCenter = [46.6213, 16.3201];
   const currentCenter = location.latitude && location.longitude 
     ? [location.latitude, location.longitude] 
     : defaultCenter;
@@ -177,7 +172,6 @@ function Home() {
 
         <div className="dashboard-grid">
           
-          {/* LEVI STOLPEC: Aktivnosti in osebni podatki */}
           <div className="grid-column">
             <div className="stats-row">
               <div className="stat-card dark-card">
@@ -230,10 +224,9 @@ function Home() {
             </div>
           </div>
 
-          {/* DESNI STOLPEC: Pravi interaktivni zemljevid */}
           <div className="grid-column">
             <div className="map-section">
-              <div style={{ display: 'flex', justifyContent: 'between', alignItems: 'center', marginBottom: '10px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                 <h3 className="main-section-title" style={{ margin: 0 }}>Latest Activity Route</h3>
                 <span style={{ fontSize: '12px', fontWeight: '600', color: '#666', backgroundColor: '#eee', padding: '4px 8px', borderRadius: '12px' }}>
                   {mqttStatus}
@@ -243,24 +236,22 @@ function Home() {
               <div className="map-container" style={{ height: '350px', borderRadius: '16px', overflow: 'hidden', position: 'relative' }}>
                 <MapContainer 
                   center={currentCenter} 
-                  zoom={14} 
+                  zoom={15} 
                   style={{ height: '100%', width: '100%' }}
                 >
                   <TileLayer
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                   />
                   
-                  {/* Če imamo žive podatke, narišemo marker uporabnika */}
                   {location.latitude && location.longitude && (
                     <Marker position={[location.latitude, location.longitude]}>
                       <Popup>
-                        <b>{user?.username || 'User'}</b> je trenutno tukaj!
+                        <b>{user?.username || 'User'}</b> is live here!
                       </Popup>
                     </Marker>
                   )}
 
-                  {/* Avtomatsko premikanje pogleda kamere */}
                   <ChangeMapCenter center={currentCenter} />
                 </MapContainer>
               </div>
