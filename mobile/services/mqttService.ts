@@ -1,4 +1,4 @@
-import mqtt from 'mqtt';
+import mqtt from '../../../mqtt';
 import { Buffer } from 'buffer';
 
 const LOCAL_IP = process.env.EXPO_PUBLIC_BACKEND_IP || '111.111.111.111'; 
