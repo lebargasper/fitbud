@@ -98,7 +98,7 @@ function Home() {
         if (receivedTopic === topic) {
           try {
             const gpsData = JSON.parse(message.toString());
-            console.log("🔥 MQTT SUROWI PODATKI NA SPLETU:", gpsData);
+            console.log(" MQTT SUROWI PODATKI NA SPLETU:", gpsData);
 
             let lat = gpsData.lat || gpsData.latitude || gpsData.coords?.lat;
             let lng = gpsData.lng || gpsData.longitude || gpsData.coords?.lng;
@@ -158,7 +158,6 @@ function Home() {
       
       <nav className="navbar">
         <div className="navbar-brand">
-          {/* ODSTRANJEN EMOJI 💪 */}
           <span className="navbar-title">Fitbud</span>
         </div>
         <button className="logout-button" onClick={handleLogout}>
@@ -171,7 +170,6 @@ function Home() {
         <header className="dashboard-header">
           <div>
             <span className="welcome-text">Welcome back,</span>
-            {/* ODSTRANJENA MAHAJOČA ROKA 👋 */}
             <h1 className="user-name">{user?.username || 'User'}</h1>
           </div>
           <div className="profile-badge">Live Overview</div>
@@ -221,7 +219,6 @@ function Home() {
             <div className="section-card" style={{ marginTop: '-8px' }}>
               <h3 className="section-title">Weekly Consistency</h3>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                {/* ODSTRANJEN EMOJI 🏋️‍♂️ IN POPRAVLJENA DIZAJN STRUKTURA */}
                 <div>
                   <span style={{ fontSize: '20px', fontWeight: '700', display: 'block', color: '#111' }}>
                     {user?.workoutsThisWeek || '0'} workouts
