@@ -1,6 +1,9 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 function Home() {
+  const navigate = useNavigate();
+
   const userProfile = {
     name: "Jan",
     level: "Active Member",
@@ -10,7 +13,10 @@ function Home() {
   };
 
   const handleLogout = () => {
-    alert("Logging out...");
+    localStorage.clear(); 
+    sessionStorage.clear();
+
+    navigate('/login');
   };
 
   return (
@@ -40,7 +46,7 @@ function Home() {
           </div>
         </header>
 
-        {/* REŠITEV ZA WEB: MREŽA Z DVEMA STOLPCEMA */}
+        {/* MREŽA Z DVEMA STOLPCEMA */}
         <div className="dashboard-grid">
           
           {/* LEVI STOLPEC */}
