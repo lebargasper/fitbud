@@ -12,6 +12,9 @@ import {
     Alert,
     ScrollView,
 } from "react-native";
+import { getUserId, saveToken } from "@/services/tokenService";
+import { connectMQTT, publishLocation } from "@/services/mqttService";
+import { startLocationTracking } from "@/services/locationService";
 
 export default function Register() {
     const [username, setUsername] = useState("");
@@ -78,8 +81,13 @@ export default function Register() {
                 return;
             }
 
-            await SecureStore.setItemAsync("userToken", data.token);
-            router.replace("/test/hello");
+            await saveToken(data.token);
+
+            const id = await getUserId();
+            connectMQTT(id!, () => {
+                startLocationTracking(id!, publishLocation);
+            });
+            router.replace("/main/hello");
         } catch (error) {
             Alert.alert("Error", "Network error, please try again");
             console.error("Network error:", error);
@@ -93,7 +101,10 @@ export default function Register() {
             style={styles.container}
             behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
-            <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
+            <ScrollView
+                contentContainerStyle={styles.scrollContainer}
+                showsVerticalScrollIndicator={false}
+            >
                 <View style={styles.form}>
                     <Text style={styles.title}>Create Account</Text>
                     <Text style={styles.subtitle}>Sign up to get started</Text>
@@ -172,7 +183,10 @@ export default function Register() {
                     />
 
                     <TouchableOpacity
-                        style={[styles.button, loading && styles.buttonDisabled]}
+                        style={[
+                            styles.button,
+                            loading && styles.buttonDisabled,
+                        ]}
                         onPress={handleRegister}
                         disabled={loading}
                     >
