@@ -12,8 +12,8 @@ import {
     fetchWeatherForCurrentLocation,
     WeatherData,
 } from "../../services/weatherService";
-import {stopLocationTracking } from "../../services/locationService";
-
+import { stopLocationTracking } from "../../services/locationService";
+import { router } from "expo-router";
 
 function getWeatherEmoji(code: number, isDay: boolean): string {
     if (code === 0) return isDay ? "☀️" : "🌙";
@@ -93,6 +93,13 @@ export default function Hello() {
                     </>
                 )}
             </View>
+
+            <TouchableOpacity
+                style={styles.button}
+                onPress={() => router.push("../main/run")}
+            >
+                <Text style={styles.buttonText}>Start a Run</Text>
+            </TouchableOpacity>
 
             <TouchableOpacity style={styles.button} onPress={handleLogout}>
                 <Text style={styles.buttonText}>Log Out</Text>

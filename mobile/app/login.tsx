@@ -12,7 +12,7 @@ import {
     Alert,
 } from "react-native";
 import { connectMQTT, publishLocation } from "../services/mqttService";
-import { saveToken } from "../services/tokenService";
+import { getUserId, saveToken } from "../services/tokenService";
 import { startLocationTracking } from "../services/locationService";
 
 export default function Login() {
@@ -50,11 +50,14 @@ export default function Login() {
             }
 
             await saveToken(data.token);
-            connectMQTT(data.user.id, () => {
-                startLocationTracking(data.user.id, publishLocation);
+
+            const id = await getUserId();
+
+            connectMQTT(id!, () => {
+                startLocationTracking(id!, publishLocation);
             });
 
-            router.replace("/test/hello");
+            router.replace("/main/hello");
         } catch (error) {
             Alert.alert("Error", "Network error, please try again");
             console.error("Network error:", error);
