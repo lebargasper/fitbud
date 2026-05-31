@@ -9,14 +9,14 @@ function Home() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const token = localStorage.getItem('token'); 
+        const token = localStorage.getItem('userToken'); 
         
         if (!token) {
           navigate('/login');
           return;
         }
 
-        const response = await fetch('http://localhost:8081/api/profile', {
+        const response = await fetch('http://localhost:8081/user/profile', {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
@@ -28,6 +28,7 @@ function Home() {
           const data = await response.json();
           setUser(data);
         } else {
+          localStorage.removeItem('userToken');
           navigate('/login');
         }
       } catch (error) {
@@ -46,7 +47,6 @@ function Home() {
     navigate('/login');
   };
 
-  // Preprosta formula za približne kalorije iz korakov (če podatkov še ni, vrne 0)
   const calculateCalories = (steps) => {
     if (!steps) return 0;
     return Math.round(steps * 0.04); 
@@ -59,7 +59,6 @@ function Home() {
   return (
     <div className="dashboard-container">
       
-      {/* NAVBAR */}
       <nav className="navbar">
         <div className="navbar-brand">
           <span className="navbar-logo">💪</span>
@@ -72,7 +71,6 @@ function Home() {
 
       <div className="dashboard-content">
         
-        {/* HEADER */}
         <header className="dashboard-header">
           <div>
             <span className="welcome-text">Welcome back,</span>
@@ -83,13 +81,10 @@ function Home() {
           </div>
         </header>
 
-        {/* GLAVNI PODATKI IZ MONGO DB */}
         <div className="dashboard-grid">
           
-          {/* LEVI STOLPEC: Aktivnost in osebni podatki */}
           <div className="grid-column">
             
-            {/* TRENUTNI KORAKI IN KALORIJE */}
             <div className="stats-row">
               <div className="stat-card dark-card">
                 <span className="stat-value">
@@ -105,7 +100,6 @@ function Home() {
               </div>
             </div>
 
-            {/* BIO PODATKI, STAROST IN CILJI */}
             <div className="section-card">
               <h3 className="section-title">Your Bio & Goals (Mobile Synced)</h3>
               <div className="bio-grid">
@@ -128,7 +122,6 @@ function Home() {
               </div>
             </div>
 
-            {/* ŠTEVILO TRENINGOV V TEDNU */}
             <div className="section-card" style={{ marginTop: '-8px' }}>
               <h3 className="section-title">Weekly Consistency</h3>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -144,7 +137,6 @@ function Home() {
 
           </div>
 
-          {/* DESNI STOLPEC: Zemljevid in gumb */}
           <div className="grid-column">
             <div className="map-section">
               <h3 className="main-section-title">Latest Activity Route</h3>

@@ -9,7 +9,7 @@ export default function Login() {
     const handleLogin = async (e) => {
         e.preventDefault();
         try {
-            const response = await fetch("http://localhost:8081/user/login", {
+            const response = await fetch("http://localhost:3000/user/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ username, password }),
@@ -23,7 +23,7 @@ export default function Login() {
                 alert(data.message || "Napaka pri prijavi");
             }
         } catch (error) {
-            alert("Napaka pri povezavi z backendom");
+            alert("Napaka pri povezavi z backendom na portu 3000");
         }
     };
 

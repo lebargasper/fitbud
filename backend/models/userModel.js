@@ -25,7 +25,7 @@ var userSchema = new Schema(
             default: null,
         },
 
-        // VSI OSEBNI PODATKI NASTAVLJENI NA PRIVZETO (0 ali prazno)
+        // TVOJA NOVA POLJA ZA PRIKAZ PODATKOV
         height: {
             type: Number,
             default: 0,
@@ -66,13 +66,9 @@ var userSchema = new Schema(
     },
 );
 
+// TVOJ ORIGINALEN HOOK (KOT JE BIL NA ZAČETKU)
 userSchema.pre("save", function (next) {
     var user = this;
-
-    if (!user.isModified("password")) {
-        return next();
-    }
-
     bcrypt.hash(user.password, 10, function (err, hash) {
         if (err) {
             return next(err);
