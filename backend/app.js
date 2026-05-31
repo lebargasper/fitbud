@@ -11,6 +11,8 @@ dotenv.config();
 var indexRouter = require("./routes/index");
 var userRouter = require("./routes/userRoutes");
 const weatherRoutes = require("./routes/weatherRoutes");
+const runRoutes = require("./routes/runRoutes");
+const { initMQTT } = require("./services/mqttService");
 
 var mongoose = require("mongoose");
 mongoose.set("strictQuery", false);
@@ -26,6 +28,8 @@ var db = mongoose.connection;
 db.on("error", console.error.bind(console, "MongoDB connection error:"));
 
 var app = express();
+
+initMQTT();
 
 // view engine setup
 app.set("views", path.join(__dirname, "views"));
@@ -47,6 +51,7 @@ app.use(
 app.use("/", indexRouter);
 app.use("/user", userRouter);
 app.use("/weather", weatherRoutes);
+app.use("/run", runRoutes)
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
