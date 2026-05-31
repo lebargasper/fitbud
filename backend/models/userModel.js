@@ -78,18 +78,20 @@ userSchema.pre("save", function (next) {
 
 userSchema.statics.authenticate = function (username, password, callback) {
     this.findOne({ username: username }).exec(function (err, user) {
-        if (err) {
-            return callback(err);
-        } else if (!user) {
+        if (err) return callback(err);
+        if (!user) {
             var err = new Error("User not found.");
             err.status = 401;
             return callback(err);
         }
         bcrypt.compare(password, user.password, function (err, result) {
+            if (err) return callback(err);
             if (result === true) {
                 return callback(null, user);
             } else {
-                return callback();
+                var err = new Error("Wrong password.");
+                err.status = 401;
+                return callback(err);
             }
         });
     });
