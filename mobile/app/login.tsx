@@ -11,20 +11,9 @@ import {
     Platform,
     Alert,
 } from "react-native";
-
-import { connectMQTT } from '../services/mqttService';
-
-export const saveToken = async (token: string) => {
-    await SecureStore.setItemAsync("userToken", token);
-};
-
-export const getToken = async () => {
-    return await SecureStore.getItemAsync("userToken");
-};
-
-export const deleteToken = async () => {
-    await SecureStore.deleteItemAsync("userToken");
-};
+import { requestLocationPermission } from "../services/weatherService";
+import { connectMQTT } from "../services/mqttService";
+import { saveToken } from "../services/tokenService";
 
 export default function Login() {
     const [username, setUsername] = useState("");
@@ -62,6 +51,8 @@ export default function Login() {
 
             await saveToken(data.token);
             connectMQTT(data.user.id);
+
+            await requestLocationPermission();
 
             router.replace("/test/hello");
         } catch (error) {
