@@ -11,9 +11,9 @@ import {
     Platform,
     Alert,
 } from "react-native";
-import { requestLocationPermission } from "../services/weatherService";
-import { connectMQTT } from "../services/mqttService";
+import { connectMQTT, publishLocation } from "../services/mqttService";
 import { saveToken } from "../services/tokenService";
+import { startLocationTracking } from "../services/locationService";
 
 export default function Login() {
     const [username, setUsername] = useState("");
@@ -50,9 +50,9 @@ export default function Login() {
             }
 
             await saveToken(data.token);
-            connectMQTT(data.user.id);
-
-            await requestLocationPermission();
+            connectMQTT(data.user.id, () => {
+                startLocationTracking(data.user.id, publishLocation);
+            });
 
             router.replace("/test/hello");
         } catch (error) {

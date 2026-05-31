@@ -1,5 +1,6 @@
 import mqtt from 'mqtt';
 import { Buffer } from 'buffer';
+import type { LocationPayload } from "./locationService";
 
 const LOCAL_IP = process.env.EXPO_PUBLIC_BACKEND_IP || '111.111.111.111'; 
 
@@ -7,11 +8,13 @@ let currentUserId: string = "";
 let statusTopic: string = "";
 
 let client: mqtt.MqttClient | null = null;
-let heartbeatInterval: NodeJS.Timeout | null = null;
+let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
+let onConnectedCallback: (() => void) | null = null;
 
-export const connectMQTT = (userId: string) => {
+export const connectMQTT = (userId: string, onConnected?: () => void) => {
   if (client) return;
 
+  onConnectedCallback = onConnected ?? null;
   currentUserId = userId;
   statusTopic = `fitbud/users/${currentUserId}/status`;
   const brokerUrl = `ws://${LOCAL_IP}:9001`;
@@ -40,16 +43,14 @@ export const connectMQTT = (userId: string) => {
   });
 
   client.on('connect', () => {
-    console.log(`MQTT: Uspešno povezan za uporabnika ${currentUserId}`);
-    
-    // Pošlji začetno ONLINE sporočilo takoj ob povezavi
     sendHeartbeat();
 
-    // Nastavi interval za Heartbeat na vsakih 30 sekund
     if (heartbeatInterval) clearInterval(heartbeatInterval);
-    heartbeatInterval = setInterval(() => {
-      sendHeartbeat();
-    }, 30000);
+    heartbeatInterval = setInterval(() => sendHeartbeat(), 30000);
+
+    if (onConnectedCallback !== null) {
+        (onConnectedCallback as () => void)();
+    }
   });
 
   client.on('error', (err) => {
@@ -78,6 +79,21 @@ const sendHeartbeat = () => {
       console.error("MQTT: Napaka pri pošiljanju heartbeata", err);
     }
   });
+};
+
+const LOCATION_TOPIC = (userId: string) => `fitbud/users/${userId}/location`;
+
+export const publishLocation = (payload: LocationPayload): void => {
+  if (!client || !client.connected) return;
+
+  client.publish(
+    LOCATION_TOPIC(payload.user_id),
+    JSON.stringify(payload),
+    { qos: 0, retain: false }, // QoS 0 je dovolj za lokacijo (real-time)
+    (err) => {
+      if (err) console.error("MQTT: Napaka pri pošiljanju lokacije", err);
+    }
+  );
 };
 
 // Funkcija za ročni odklop ob Logoutu

@@ -12,6 +12,8 @@ import {
     fetchWeatherForCurrentLocation,
     WeatherData,
 } from "../../services/weatherService";
+import {stopLocationTracking } from "../../services/locationService";
+
 
 function getWeatherEmoji(code: number, isDay: boolean): string {
     if (code === 0) return isDay ? "☀️" : "🌙";
@@ -43,6 +45,7 @@ export default function Hello() {
 
     const handleLogout = async () => {
         disconnectMQTT();
+        stopLocationTracking();
         await logout();
     };
 
