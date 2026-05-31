@@ -65,7 +65,6 @@ var userSchema = new Schema(
     },
 );
 
-// TVOJ ORIGINALEN HOOK (KOT JE BIL NA ZAČETKU)
 userSchema.pre("save", function (next) {
     var user = this;
     bcrypt.hash(user.password, 10, function (err, hash) {
