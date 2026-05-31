@@ -8,7 +8,7 @@ let currentUserId: string = "";
 let statusTopic: string = "";
 
 let client: mqtt.MqttClient | null = null;
-let heartbeatInterval: NodeJS.Timeout | null = null;
+let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
 
 export const connectMQTT = (userId: string) => {
   if (client) return;
