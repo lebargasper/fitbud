@@ -1,5 +1,6 @@
 import mqtt from 'mqtt';
 import { Buffer } from 'buffer';
+import type { LocationPayload } from "./locationService";
 
 const LOCAL_IP = process.env.EXPO_PUBLIC_BACKEND_IP || '111.111.111.111'; 
 
@@ -78,6 +79,21 @@ const sendHeartbeat = () => {
       console.error("MQTT: Napaka pri pošiljanju heartbeata", err);
     }
   });
+};
+
+const LOCATION_TOPIC = (userId: string) => `fitbud/users/${userId}/location`;
+
+export const publishLocation = (payload: LocationPayload): void => {
+  if (!client || !client.connected) return;
+
+  client.publish(
+    LOCATION_TOPIC(payload.user_id),
+    JSON.stringify(payload),
+    { qos: 0, retain: false }, // QoS 0 je dovolj za lokacijo (real-time)
+    (err) => {
+      if (err) console.error("MQTT: Napaka pri pošiljanju lokacije", err);
+    }
+  );
 };
 
 // Funkcija za ročni odklop ob Logoutu
