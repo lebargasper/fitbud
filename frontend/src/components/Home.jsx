@@ -125,7 +125,7 @@ function Home() {
             <div className="section-card" style={{ marginTop: '-8px' }}>
               <h3 className="section-title">Weekly Consistency</h3>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <span style={{ fontSize: '32px' }}>🏋️‍♂️</span>
+                <span style={{ fontSize: '32px' }}></span>
                 <div>
                   <span style={{ fontSize: '20px', fontWeight: '700', display: 'block', color: '#111' }}>
                     {user?.workoutsThisWeek || '0'} workouts

@@ -25,7 +25,6 @@ var userSchema = new Schema(
             default: null,
         },
 
-        // TVOJA NOVA POLJA ZA PRIKAZ PODATKOV
         height: {
             type: Number,
             default: 0,
