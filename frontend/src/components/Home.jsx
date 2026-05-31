@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import mqtt from 'mqtt';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-// Pametna CSS ikona za živo rdečo piko
 const customMarkerIcon = L.divIcon({
   className: 'custom-gps-marker',
   html: `<div style="
@@ -32,22 +31,21 @@ function Home() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-
   const [location, setLocation] = useState({ latitude: null, longitude: null });
+  const [lastRun, setLastRun] = useState(null); 
   const [mqttStatus, setMqttStatus] = useState("Connecting to tracking stream...");
   const mqttClientRef = useRef(null);
 
   useEffect(() => {
-    const fetchProfile = async () => {
+    const fetchData = async () => {
       try {
         const token = localStorage.getItem('userToken'); 
-        
         if (!token) {
           navigate('/login');
           return;
         }
 
-        const response = await fetch('http://localhost:3000/user/profile', {
+        const profileResponse = await fetch('http://localhost:3000/user/profile', {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
@@ -55,16 +53,42 @@ function Home() {
           }
         });
 
-        if (response.ok) {
-          const data = await response.json();
-          setUser(data);
-          setupMQTT(data._id);
-        } else {
+        if (!profileResponse.ok) {
           localStorage.removeItem('userToken');
           navigate('/login');
+          return;
         }
+
+        const userData = await profileResponse.json();
+        setUser(userData);
+
+        try {
+          const runResponse = await fetch('http://localhost:3000/run', {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          
+          if (runResponse.ok) {
+            const allRuns = await runResponse.json();
+            
+            const userRuns = allRuns.filter(run => run.userId === userData._id);
+            
+            if (userRuns.length > 0) {
+              userRuns.sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
+              setLastRun(userRuns[0]);
+            }
+          }
+        } catch (err) {
+          console.error("Napaka pri pridobivanju tekov:", err);
+        }
+
+        setupMQTT(userData._id);
+
       } catch (error) {
-        console.error("Napaka pri pridobivanju podatkov iz MongoDB:", error);
+        console.error(error);
       } finally {
         setLoading(false);
       }
@@ -72,8 +96,6 @@ function Home() {
 
     const setupMQTT = (userId) => {
       const brokerUrl = 'ws://192.168.1.5:9001'; 
-      
-      console.log(`Web MQTT: Povezovanje na ${brokerUrl}...`);
       const client = mqtt.connect(brokerUrl, {
         clientId: `web-${userId}-${Math.random().toString(16).substr(2, 8)}`,
         keepalive: 30,
@@ -84,13 +106,9 @@ function Home() {
       const topic = `fitbud/users/${userId}/location`;
 
       client.on('connect', () => {
-        console.log(`Spletna stran se naroča na topic: ${topic}`);
         setMqttStatus("Connected. Waiting for device GPS...");
-        
         client.subscribe(topic, (err) => {
-          if (!err) {
-            console.log(`Uspešno naročen na: ${topic}`);
-          }
+          if (err) console.error(err);
         });
       });
 
@@ -98,37 +116,52 @@ function Home() {
         if (receivedTopic === topic) {
           try {
             const gpsData = JSON.parse(message.toString());
-            console.log(" MQTT SUROWI PODATKI NA SPLETU:", gpsData);
-
             let lat = gpsData.lat || gpsData.latitude || gpsData.coords?.lat;
             let lng = gpsData.lng || gpsData.longitude || gpsData.coords?.lng;
 
             if (lat && lng) {
-              console.log(`Nastavljam koordinate: Lat ${lat}, Lng ${lng}`);
-              setLocation({ latitude: Number(lat), longitude: Number(lng) });
+              const currentLat = Number(lat);
+              const currentLng = Number(lng);
+              
+              setLocation({ latitude: currentLat, longitude: currentLng });
               setMqttStatus("Live Tracking Active 🟢");
-            } else {
-              console.warn("Prejeti podatki nimajo prepoznavne lat/lng strukture:", gpsData);
-              setMqttStatus("Data received, format unknown ⚠️");
+
+              setLastRun(prevRun => {
+                if (!prevRun || prevRun.status !== "active") return prevRun;
+                
+                const currentRoute = prevRun.route || [];
+                const lastPoint = currentRoute[currentRoute.length - 1];
+                if (lastPoint && lastPoint.lat === currentLat && lastPoint.lng === currentLng) {
+                  return prevRun;
+                }
+
+                return {
+                  ...prevRun,
+                  route: [...currentRoute, { lat: currentLat, lng: currentLng, timestamp: new Date() }],
+                  summary: {
+                    distanceMeters: gpsData.distanceMeters || prevRun.summary?.distanceMeters || 0,
+                    avgSpeed: gpsData.speed || prevRun.summary?.avgSpeed || 0,
+                    avgHeartRate: gpsData.heartRate || prevRun.summary?.avgHeartRate || 0
+                  }
+                };
+              });
             }
           } catch (e) {
-            console.error("Napaka pri parsiranju JSON-a:", e);
+            console.error(e);
           }
         }
       });
 
       client.on('error', (err) => {
-        console.error("MQTT Napaka na spletni strani:", err);
+        console.error(err);
         setMqttStatus("MQTT Disconnected 🔴");
       });
     };
 
-    fetchProfile();
+    fetchData();
 
     return () => {
-      if (mqttClientRef.current) {
-        mqttClientRef.current.end();
-      }
+      if (mqttClientRef.current) mqttClientRef.current.end();
     };
   }, [navigate]);
 
@@ -144,10 +177,21 @@ function Home() {
     return Math.round(steps * 0.04); 
   };
 
+  const formatDuration = (start, end) => {
+    if (!start) return '--';
+    const endTime = end ? new Date(end) : new Date();
+    const diff = endTime - new Date(start);
+    const mins = Math.floor(diff / 60000);
+    const secs = Math.floor((diff % 60000) / 1000);
+    return `${mins}m ${secs}s`;
+  };
+
+  const runPositions = lastRun?.route ? lastRun.route.map(pt => [pt.lat, pt.lng]) : [];
   const defaultCenter = [46.6213, 16.3201];
+  
   const currentCenter = location.latitude && location.longitude 
     ? [location.latitude, location.longitude] 
-    : defaultCenter;
+    : (runPositions.length > 0 ? runPositions[runPositions.length - 1] : defaultCenter);
 
   if (loading) {
     return <div className="dashboard-container"><p>Loading live data from Fitbud Database...</p></div>;
@@ -177,7 +221,6 @@ function Home() {
 
         <div className="dashboard-grid">
           
-          {/* LEVI STOLPEC */}
           <div className="grid-column">
             <div className="stats-row">
               <div className="stat-card dark-card">
@@ -193,6 +236,43 @@ function Home() {
                 <span className="stat-label">Kcal Burned</span>
               </div>
             </div>
+
+            {lastRun && (
+              <div className="section-card" style={lastRun.status === "active" ? { borderColor: '#ff3b30', borderWidth: '1px', borderStyle: 'solid', background: '#fff9f9' } : {}}>
+                <h3 className="section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>{lastRun.status === "active" ? "Live Run Session" : "Last Run Summary"}</span>
+                  <span style={{ fontSize: '11px', background: lastRun.status === "active" ? '#ff3b30' : '#eee', color: lastRun.status === "active" ? '#fff' : '#666', padding: '3px 8px', borderRadius: '10px', fontWeight: 'bold', textTransform: 'uppercase' }}>
+                    {lastRun.status === "active" ? "Active" : "Finished"}
+                  </span>
+                </h3>
+                <div className="bio-grid">
+                  <div className="bio-item">
+                    <span className="bio-label">Distance</span>
+                    <span className="bio-value">
+                      {lastRun.summary?.distanceMeters ? `${(lastRun.summary.distanceMeters / 1000).toFixed(2)} km` : '0.00 km'}
+                    </span>
+                  </div>
+                  <div className="bio-item">
+                    <span className="bio-label">Avg Speed</span>
+                    <span className="bio-value">
+                      {lastRun.summary?.avgSpeed ? `${Number(lastRun.summary.avgSpeed).toFixed(1)} km/h` : '--'}
+                    </span>
+                  </div>
+                  <div className="bio-item">
+                    <span className="bio-label">Heart Rate</span>
+                    <span className="bio-value">
+                      {lastRun.summary?.avgHeartRate ? `${lastRun.summary.avgHeartRate} BPM` : '--'}
+                    </span>
+                  </div>
+                  <div className="bio-item">
+                    <span className="bio-label">Duration</span>
+                    <span className="bio-value">
+                      {formatDuration(lastRun.startTime, lastRun.endTime)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="section-card">
               <h3 className="section-title">Your Bio & Goals (Mobile Synced)</h3>
@@ -218,18 +298,15 @@ function Home() {
 
             <div className="section-card" style={{ marginTop: '-8px' }}>
               <h3 className="section-title">Weekly Consistency</h3>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div>
-                  <span style={{ fontSize: '20px', fontWeight: '700', display: 'block', color: '#111' }}>
-                    {user?.workoutsThisWeek || '0'} workouts
-                  </span>
-                  <span style={{ fontSize: '13px', color: '#888' }}>Completed this week</span>
-                </div>
+              <div>
+                <span style={{ fontSize: '20px', fontWeight: '700', display: 'block', color: '#111' }}>
+                  {user?.workoutsThisWeek || '0'} workouts
+                </span>
+                <span style={{ fontSize: '13px', color: '#888' }}>Completed this week</span>
               </div>
             </div>
           </div>
 
-          {/* DESNI STOLPEC (ZEMLJEVID) */}
           <div className="grid-column">
             <div className="map-section">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -250,10 +327,14 @@ function Home() {
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                   />
                   
+                  {runPositions.length > 0 && (
+                    <Polyline positions={runPositions} color="#ff3b30" weight={4} opacity={0.7} />
+                  )}
+
                   {location.latitude && location.longitude && (
                     <Marker position={[location.latitude, location.longitude]} icon={customMarkerIcon}>
                       <Popup>
-                        <b>{user?.username || 'User'}</b> is live here!
+                        <b>{user?.username || 'User'}</b> is here
                       </Popup>
                     </Marker>
                   )}
@@ -262,7 +343,7 @@ function Home() {
                 </MapContainer>
               </div>
 
-              <button className="main-button" onClick={() => alert('Live tracking session is running!')}>
+              <button className="main-button" onClick={() => alert('Viewing last activity session stats.')}>
                 Active Session Info
               </button>
             </div>
