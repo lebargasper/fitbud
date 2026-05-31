@@ -9,10 +9,12 @@ let statusTopic: string = "";
 
 let client: mqtt.MqttClient | null = null;
 let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
+let onConnectedCallback: (() => void) | null = null;
 
-export const connectMQTT = (userId: string) => {
+export const connectMQTT = (userId: string, onConnected?: () => void) => {
   if (client) return;
 
+  onConnectedCallback = onConnected ?? null;
   currentUserId = userId;
   statusTopic = `fitbud/users/${currentUserId}/status`;
   const brokerUrl = `ws://${LOCAL_IP}:9001`;
@@ -41,16 +43,14 @@ export const connectMQTT = (userId: string) => {
   });
 
   client.on('connect', () => {
-    console.log(`MQTT: Uspešno povezan za uporabnika ${currentUserId}`);
-    
-    // Pošlji začetno ONLINE sporočilo takoj ob povezavi
     sendHeartbeat();
 
-    // Nastavi interval za Heartbeat na vsakih 30 sekund
     if (heartbeatInterval) clearInterval(heartbeatInterval);
-    heartbeatInterval = setInterval(() => {
-      sendHeartbeat();
-    }, 30000);
+    heartbeatInterval = setInterval(() => sendHeartbeat(), 30000);
+
+    if (onConnectedCallback !== null) {
+        (onConnectedCallback as () => void)();
+    }
   });
 
   client.on('error', (err) => {

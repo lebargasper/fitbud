@@ -52,6 +52,7 @@ export async function startLocationTracking(
         accuracy: location.coords.accuracy,
         timestamp: new Date().toISOString(),
       };
+      console.log("📍 Lokacija dobljena:", location.coords);
       publishFn(payload);
     }
   );
