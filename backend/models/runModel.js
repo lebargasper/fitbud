@@ -39,6 +39,11 @@ var runchema = new Schema(
                 default: 0,
             },
         },
+        route: [{
+            lat: Number,
+            lng: Number,
+            timestamp: Date,
+        }]
     },
     {
         timestamps: true,

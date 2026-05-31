@@ -2,13 +2,30 @@ import { useEffect, useState, createContext, useContext } from "react";
 import { View, ActivityIndicator } from "react-native";
 import { Slot, router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
+import {
+    deleteToken,
+    getUserId,
+    getUsername,
+} from "../../services/tokenService";
 
-export const AuthContext = createContext({ logout: async () => {} });
+interface AuthContextType {
+    logout: () => Promise<void>;
+    userId: string | null;
+    username: string | null;
+}
+
+export const AuthContext = createContext<AuthContextType>({
+    logout: async () => {},
+    userId: null,
+    username: null,
+});
 
 export const useAuth = () => useContext(AuthContext);
 
 export default function UsersLayout() {
     const [checking, setChecking] = useState(true);
+    const [userId, setUserId] = useState<string | null>(null);
+    const [username, setUsername] = useState<string | null>(null);
 
     useEffect(() => {
         const checkAuth = async () => {
@@ -18,17 +35,20 @@ export default function UsersLayout() {
                     router.replace("/login");
                     return;
                 }
+                const id = await getUserId();
+                const name = await getUsername();
+                setUserId(id);
+                setUsername(name);
                 setChecking(false);
             } catch (error) {
                 router.replace("/login");
             }
         };
-
         checkAuth();
     }, []);
 
     const logout = async () => {
-        await SecureStore.deleteItemAsync("userToken");
+        await deleteToken();
         router.replace("/login");
     };
 
@@ -47,7 +67,7 @@ export default function UsersLayout() {
     }
 
     return (
-        <AuthContext.Provider value={{ logout }}>
+        <AuthContext.Provider value={{ logout, userId, username }}>
             <Slot />
         </AuthContext.Provider>
     );
