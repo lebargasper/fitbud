@@ -23,7 +23,7 @@ export default function Login() {
                 alert(data.message || "Napaka pri prijavi");
             }
         } catch (error) {
-            alert("Napaka pri povezavi");
+            alert("Napaka pri povezavi z backendom na portu 3000");
         }
     };
 

@@ -24,12 +24,48 @@ var userSchema = new Schema(
             type: Date,
             default: null,
         },
+
+        height: {
+            type: Number,
+            default: 0,
+        },
+
+        weight: {
+            type: Number,
+            default: 0,
+        },
+
+        age: {
+            type: Number,
+            default: 0,
+        },
+
+        gender: {
+            type: String,
+            default: "",
+        },
+
+        currentSteps: {
+            type: Number,
+            default: 0,
+        },
+
+        dailyStepGoal: {
+            type: Number,
+            default: 0,
+        },
+
+        workoutsThisWeek: {
+            type: Number,
+            default: 0,
+        },
     },
     {
         timestamps: true,
     },
 );
 
+// TVOJ ORIGINALEN HOOK (KOT JE BIL NA ZAČETKU)
 userSchema.pre("save", function (next) {
     var user = this;
     bcrypt.hash(user.password, 10, function (err, hash) {
