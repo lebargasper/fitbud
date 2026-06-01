@@ -30,7 +30,7 @@ def load_face_detector() -> cv2.dnn_Net:
 # zazna obraz na sliki in ga izreze ter doda padding
 def detect_and_crop_face(image: np.ndarray,
                           net: cv2.dnn_Net,
-                          padding: float = 0.2) -> np.ndarray | None:
+                          padding: float = 0.2):
     h, w = image.shape[:2]
  
     # priprava vhoda za DNN
@@ -99,7 +99,7 @@ def normalize_pixels(image: np.ndarray) -> np.ndarray:
     return (image.astype(np.float32) / 255.0)
  
 # prebere sliko, zazna obraz, jo pomanjša na OUTPUT_SIZE.
-def preprocess_image(image_path: Path, net: cv2.dnn_Net) -> np.ndarray | None:
+def preprocess_image(image_path: Path, net: cv2.dnn_Net):
     image = cv2.imread(str(image_path))
     if image is None:
         print(f"  [OPOZORILO] Ne morem prebrati slike: {image_path.name}")
