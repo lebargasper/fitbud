@@ -51,8 +51,8 @@ def detect_face(image: np.ndarray,
     return best_face
 
 # Odpre webcam in zajema slike za uporabnika.
-#   PRESLEDNICA = shrani sliko
-#   Q           = zapri
+#   SPACE = shrani sliko
+#   Q     = zapri
 def capture(user_name: str):
     out_dir = RAW_DIR / user_name
     out_dir.mkdir(parents=True, exist_ok=True)
