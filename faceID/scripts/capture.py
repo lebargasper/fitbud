@@ -63,6 +63,10 @@ def capture(user_name: str):
 
     net = load_detector()
     cap = cv2.VideoCapture(0)
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+    cap.set(cv2.CAP_PROP_AUTOFOCUS, 1)
+    cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1)
 
     if not cap.isOpened():
         raise RuntimeError("Ne morem odpreti webcama!")
