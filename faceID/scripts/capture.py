@@ -21,7 +21,7 @@ def load_detector() -> cv2.dnn_Net:
 
 # Zazna obraz in vrne koordinateobraza
 def detect_face(image: np.ndarray,
-                net: cv2.dnn_Net) -> tuple | None:
+                net: cv2.dnn_Net):
     h, w = image.shape[:2]
 
     blob = cv2.dnn.blobFromImage(
