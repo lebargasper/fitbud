@@ -12,3 +12,15 @@ services:
       - ./mqtt/data:/mosquitto/data
       - ./mqtt/log:/mosquitto/log
     restart: always
+
+  backend:
+    build: ./backend
+    container_name: fitbud-backend
+    ports:
+      - "3000:3000"
+    environment:
+      MQTT_HOST: mqtt-broker
+      MQTT_PORT: 1883
+    depends_on:
+      - mqtt-broker
+    restart: always

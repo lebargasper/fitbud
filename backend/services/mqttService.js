@@ -1,7 +1,7 @@
 const mqtt = require("mqtt");
 const RunModel = require("../models/runModel");
 
-const LOCAL_IP = process.env.MQTT_BROKER_IP || "localhost";
+const LOCAL_IP = process.env.MQTT_BROKER_IP || "mqtt-broker";
 const brokerUrl = `mqtt://${LOCAL_IP}:1883`;
 
 function haversineDistance(lat1, lng1, lat2, lng2) {

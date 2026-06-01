@@ -58,3 +58,30 @@
 1779372349: Client auto-10256FBF-739E-510A-F5D6-B0967923FD35 disconnected.
 1779372612: New client connected from ::ffff:192.168.65.1:42846 as expo-6a04793dace67e76cbadbf86-f6cd68d5 (p2, c1, k30).
 1779372615: Client expo-6a04793dace67e76cbadbf86-f6cd68d5 disconnected.
+1780330210: mosquitto version 2.0.15 starting
+1780330210: Config loaded from /mosquitto/config/mosquitto.conf.
+1780330210: Opening ipv4 listen socket on port 1883.
+1780330210: Opening ipv6 listen socket on port 1883.
+1780330210: Opening websockets listen socket on port 9001.
+1780330210: mosquitto version 2.0.15 running
+1780331231: mosquitto version 2.0.15 terminating
+1780331231: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1780331240: mosquitto version 2.0.15 starting
+1780331240: Config loaded from /mosquitto/config/mosquitto.conf.
+1780331240: Opening ipv4 listen socket on port 1883.
+1780331240: Opening ipv6 listen socket on port 1883.
+1780331240: Opening websockets listen socket on port 9001.
+1780331240: mosquitto version 2.0.15 running
+1780331249: mosquitto version 2.0.15 terminating
+1780331249: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1780331457: mosquitto version 2.0.15 starting
+1780331457: Config loaded from /mosquitto/config/mosquitto.conf.
+1780331457: Opening ipv4 listen socket on port 1883.
+1780331457: Opening ipv6 listen socket on port 1883.
+1780331457: Opening websockets listen socket on port 9001.
+1780331457: mosquitto version 2.0.15 running
+1780331459: New connection from 172.18.0.3:60060 on port 1883.
+1780331459: New client connected from 172.18.0.3:60060 as fitbud-backend-a37f921e (p2, c1, k60).
+1780331729: Client fitbud-backend-a37f921e closed its connection.
+1780331729: mosquitto version 2.0.15 terminating
+1780331729: Saving in-memory database to /mosquitto/data//mosquitto.db.
