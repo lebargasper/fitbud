@@ -27,14 +27,27 @@ function ChangeMapCenter({ center }) {
   return null;
 }
 
+const formatDate = (dateStr) => {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('sl-SI', { 
+    day: '2-digit', 
+    month: '2-digit', 
+    year: 'numeric', 
+    hour: '2-digit', 
+    minute: '2-digit' 
+  });
+};
+
 function Home() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [location, setLocation] = useState({ latitude: null, longitude: null });
-  const [lastRun, setLastRun] = useState(null); 
   const [mqttStatus, setMqttStatus] = useState("Connecting to tracking stream...");
   const mqttClientRef = useRef(null);
+  const [historyRuns, setHistoryRuns] = useState([]);
+  const [selectedRun, setSelectedRun] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -78,7 +91,8 @@ function Home() {
             
             if (userRuns.length > 0) {
               userRuns.sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
-              setLastRun(userRuns[0]);
+              setHistoryRuns(userRuns);
+              setSelectedRun(userRuns[0]);
             }
           }
         } catch (err) {
@@ -95,7 +109,7 @@ function Home() {
     };
 
     const setupMQTT = (userId) => {
-      const brokerUrl = 'ws://192.168.1.5:9001'; 
+      const brokerUrl = 'ws://172.20.10.2:9001'; 
       const client = mqtt.connect(brokerUrl, {
         clientId: `web-${userId}-${Math.random().toString(16).substr(2, 8)}`,
         keepalive: 30,
@@ -126,7 +140,7 @@ function Home() {
               setLocation({ latitude: currentLat, longitude: currentLng });
               setMqttStatus("Live Tracking Active 🟢");
 
-              setLastRun(prevRun => {
+              setSelectedRun(prevRun => {
                 if (!prevRun || prevRun.status !== "active") return prevRun;
                 
                 const currentRoute = prevRun.route || [];
@@ -186,7 +200,7 @@ function Home() {
     return `${mins}m ${secs}s`;
   };
 
-  const runPositions = lastRun?.route ? lastRun.route.map(pt => [pt.lat, pt.lng]) : [];
+  const runPositions = selectedRun?.route ? selectedRun.route.map(pt => [pt.lat, pt.lng]) : [];
   const defaultCenter = [46.6213, 16.3201];
   
   const currentCenter = location.latitude && location.longitude 
@@ -237,37 +251,40 @@ function Home() {
               </div>
             </div>
 
-            {lastRun && (
-              <div className="section-card" style={lastRun.status === "active" ? { borderColor: '#ff3b30', borderWidth: '1px', borderStyle: 'solid', background: '#fff9f9' } : {}}>
+            {selectedRun && (
+              <div className="section-card" style={selectedRun.status === "active" ? { borderColor: '#ff3b30', borderWidth: '1px', borderStyle: 'solid', background: '#fff9f9' } : {}}>
                 <h3 className="section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span>{lastRun.status === "active" ? "Live Run Session" : "Last Run Summary"}</span>
-                  <span style={{ fontSize: '11px', background: lastRun.status === "active" ? '#ff3b30' : '#eee', color: lastRun.status === "active" ? '#fff' : '#666', padding: '3px 8px', borderRadius: '10px', fontWeight: 'bold', textTransform: 'uppercase' }}>
-                    {lastRun.status === "active" ? "Active" : "Finished"}
+                  <span>{selectedRun.status === "active" ? "Live Run Session" : "Selected Run Summary"}</span>
+                  <span style={{ fontSize: '11px', background: selectedRun.status === "active" ? '#ff3b30' : '#4f46e5', color: '#fff', padding: '3px 8px', borderRadius: '10px', fontWeight: 'bold', textTransform: 'uppercase' }}>
+                    {selectedRun.status === "active" ? "Active" : "Saved Run"}
                   </span>
                 </h3>
+                <p style={{ fontSize: '12px', color: '#666', marginTop: '-10px', marginBottom: '15px' }}>
+                  {formatDate(selectedRun.startTime)}
+                </p>
                 <div className="bio-grid">
                   <div className="bio-item">
                     <span className="bio-label">Distance</span>
                     <span className="bio-value">
-                      {lastRun.summary?.distanceMeters ? `${(lastRun.summary.distanceMeters / 1000).toFixed(2)} km` : '0.00 km'}
+                      {selectedRun.summary?.distanceMeters ? `${(selectedRun.summary.distanceMeters / 1000).toFixed(2)} km` : '0.00 km'}
                     </span>
                   </div>
                   <div className="bio-item">
                     <span className="bio-label">Avg Speed</span>
                     <span className="bio-value">
-                      {lastRun.summary?.avgSpeed ? `${Number(lastRun.summary.avgSpeed).toFixed(1)} km/h` : '--'}
+                      {selectedRun.summary?.avgSpeed ? `${Number(selectedRun.summary.avgSpeed).toFixed(1)} km/h` : '--'}
                     </span>
                   </div>
                   <div className="bio-item">
                     <span className="bio-label">Heart Rate</span>
                     <span className="bio-value">
-                      {lastRun.summary?.avgHeartRate ? `${lastRun.summary.avgHeartRate} BPM` : '--'}
+                      {selectedRun.summary?.avgHeartRate ? `${selectedRun.summary.avgHeartRate} BPM` : '--'}
                     </span>
                   </div>
                   <div className="bio-item">
                     <span className="bio-label">Duration</span>
                     <span className="bio-value">
-                      {formatDuration(lastRun.startTime, lastRun.endTime)}
+                      {formatDuration(selectedRun.startTime, selectedRun.endTime)}
                     </span>
                   </div>
                 </div>
@@ -275,7 +292,7 @@ function Home() {
             )}
 
             <div className="section-card">
-              <h3 className="section-title">Your Bio & Goals (Mobile Synced)</h3>
+              <h3 className="section-title">Your Bio & Goals</h3>
               <div className="bio-grid">
                 <div className="bio-item">
                   <span className="bio-label">Weight</span>
@@ -286,23 +303,9 @@ function Home() {
                   <span className="bio-value">{user?.height ? `${user.height} cm` : '--'}</span>
                 </div>
                 <div className="bio-item">
-                  <span className="bio-label">Age</span>
-                  <span className="bio-value">{user?.age ? `${user.age} yrs` : '--'}</span>
-                </div>
-                <div className="bio-item">
                   <span className="bio-label">Daily Goal</span>
                   <span className="bio-value">{user?.dailyStepGoal ? `${user.dailyStepGoal.toLocaleString()} steps` : '--'}</span>
                 </div>
-              </div>
-            </div>
-
-            <div className="section-card" style={{ marginTop: '-8px' }}>
-              <h3 className="section-title">Weekly Consistency</h3>
-              <div>
-                <span style={{ fontSize: '20px', fontWeight: '700', display: 'block', color: '#111' }}>
-                  {user?.workoutsThisWeek || '0'} workouts
-                </span>
-                <span style={{ fontSize: '13px', color: '#888' }}>Completed this week</span>
               </div>
             </div>
           </div>
@@ -310,7 +313,7 @@ function Home() {
           <div className="grid-column">
             <div className="map-section">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <h3 className="main-section-title" style={{ margin: 0 }}>Latest Activity Route</h3>
+                <h3 className="main-section-title" style={{ margin: 0 }}>Activity Route</h3>
                 <span style={{ fontSize: '12px', fontWeight: '600', color: '#385723', backgroundColor: '#e2f0d9', padding: '4px 8px', borderRadius: '12px' }}>
                   {mqttStatus}
                 </span>
@@ -319,7 +322,7 @@ function Home() {
               <div className="map-container" style={{ height: '350px', borderRadius: '16px', overflow: 'hidden', position: 'relative' }}>
                 <MapContainer 
                   center={currentCenter} 
-                  zoom={16} 
+                  zoom={15} 
                   style={{ height: '100%', width: '100%' }}
                 >
                   <TileLayer
@@ -328,13 +331,13 @@ function Home() {
                   />
                   
                   {runPositions.length > 0 && (
-                    <Polyline positions={runPositions} color="#ff3b30" weight={4} opacity={0.7} />
+                    <Polyline positions={runPositions} color="#4f46e5" weight={5} opacity={0.8} />
                   )}
 
                   {location.latitude && location.longitude && (
                     <Marker position={[location.latitude, location.longitude]} icon={customMarkerIcon}>
                       <Popup>
-                        <b>{user?.username || 'User'}</b> is here
+                        <b>{user?.username || 'User'}</b> is here live!
                       </Popup>
                     </Marker>
                   )}
@@ -342,15 +345,59 @@ function Home() {
                   <ChangeMapCenter center={currentCenter} />
                 </MapContainer>
               </div>
-
-              <button className="main-button" onClick={() => alert('Viewing last activity session stats.')}>
-                Active Session Info
-              </button>
             </div>
           </div>
-
         </div>
 
+        <div className="section-card" style={{ marginTop: '20px' }}>
+          <h3 className="section-title">Your Running History ({historyRuns.length})</h3>
+          <p style={{ color: '#666', fontSize: '14px', marginBottom: '15px' }}>Click on any run to inspect the stats and route on the map.</p>
+          
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '300px', overflowY: 'auto', paddingRight: '5px' }}>
+            {historyRuns.length === 0 ? (
+              <p style={{ color: '#888', fontStyle: 'italic' }}>No runs recorded yet.</p>
+            ) : (
+              historyRuns.map((run) => {
+                const isSelected = selectedRun?._id === run._id;
+                return (
+                  <div 
+                    key={run._id}
+                    onClick={() => setSelectedRun(run)}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '12px 16px',
+                      borderRadius: '12px',
+                      backgroundColor: isSelected ? '#f0f3ff' : '#f9f9f9',
+                      border: isSelected ? '2px solid #4f46e5' : '1px solid #eee',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                    }}
+                  >
+                    <div>
+                      <span style={{ fontWeight: '600', display: 'block', color: isSelected ? '#4f46e5' : '#111' }}>
+                        Run on {formatDate(run.startTime)}
+                      </span>
+                      <span style={{ fontSize: '13px', color: '#666' }}>
+                        Duration: {formatDuration(run.startTime, run.endTime)}
+                      </span>
+                    </div>
+                    
+                    <div style={{ textAlign: 'right' }}>
+                      <span style={{ fontSize: '16px', fontWeight: '700', color: '#111', display: 'block' }}>
+                        {run.summary?.distanceMeters ? `${(run.summary.distanceMeters / 1000).toFixed(2)} km` : '0.00 km'}
+                      </span>
+                      <span style={{ fontSize: '11px', textTransform: 'uppercase', color: run.status === 'active' ? '#ff3b30' : '#888', fontWeight: 'bold' }}>
+                        {run.status === 'active' ? '● Live' : 'Finished'}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
