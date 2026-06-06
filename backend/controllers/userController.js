@@ -1,15 +1,7 @@
 var userModel = require("../models/userModel.js");
 var jwt = require("jsonwebtoken");
 
-/**
- * userController.js
- *
- * @description :: Server-side logic for managing users.
- */
 module.exports = {
-    /**
-     * userController.list()
-     */
     list: function (req, res) {
         userModel.find(function (err, users) {
             if (err) {
@@ -18,17 +10,12 @@ module.exports = {
                     error: err,
                 });
             }
-
             return res.json(users);
         });
     },
 
-    /**
-     * userController.show()
-     */
     show: function (req, res) {
         var id = req.params.id;
-
         userModel.findOne({ _id: id }, function (err, user) {
             if (err) {
                 return res.status(500).json({
@@ -36,20 +23,15 @@ module.exports = {
                     error: err,
                 });
             }
-
             if (!user) {
                 return res.status(404).json({
                     message: "No such user",
                 });
             }
-
             return res.json(user);
         });
     },
 
-    /**
-     * userController.create()
-     */
     create: function (req, res) {
         var user = new userModel({
             username: req.body.username,
@@ -85,12 +67,8 @@ module.exports = {
         });
     },
 
-    /**
-     * userController.update()
-     */
     update: function (req, res) {
         var id = req.params.id;
-
         userModel.findOne({ _id: id }, function (err, user) {
             if (err) {
                 return res.status(500).json({
@@ -98,19 +76,14 @@ module.exports = {
                     error: err,
                 });
             }
-
             if (!user) {
                 return res.status(404).json({
                     message: "No such user",
                 });
             }
 
-            user.username = req.body.username
-                ? req.body.username
-                : user.username;
-            user.password = req.body.password
-                ? req.body.password
-                : user.password;
+            user.username = req.body.username ? req.body.username : user.username;
+            user.password = req.body.password ? req.body.password : user.password;
             user.email = req.body.email ? req.body.email : user.email;
 
             user.save(function (err, user) {
@@ -120,18 +93,13 @@ module.exports = {
                         error: err,
                     });
                 }
-
                 return res.json(user);
             });
         });
     },
 
-    /**
-     * userController.remove()
-     */
     remove: function (req, res) {
         var id = req.params.id;
-
         userModel.findByIdAndRemove(id, function (err, user) {
             if (err) {
                 return res.status(500).json({
@@ -139,7 +107,6 @@ module.exports = {
                     error: err,
                 });
             }
-
             return res.status(204).json();
         });
     },
@@ -148,7 +115,7 @@ module.exports = {
         userModel.authenticate(
             req.body.username,
             req.body.password,
-            function (err, user) {
+            async function (err, user) {
                 if (err || !user) {
                     var loginErr = new Error("Wrong username or password");
                     loginErr.status = 401;
@@ -159,35 +126,53 @@ module.exports = {
                     { _id: user._id },
                     { lastLogin: new Date() },
                     function (updateErr) {
-                        if (updateErr)
-                            console.error(
-                                "lastLogin update failed:",
-                                updateErr,
-                            );
+                        if (updateErr) console.error("lastLogin update failed:", updateErr);
                     },
                 );
 
-                const token = jwt.sign(
-                    { userId: user._id, username: user.username },
-                    process.env.JWT_SECRET,
-                    { expiresIn: "7d" },
-                );
+                if (req.body.checkPasswordOnly) {
+                    return res.json({ status: "PASSWORD_OK", message: "Geslo pravilno. Potrebno je slikanje." });
+                }
 
-                return res.json({
-                    message: "Login successful",
-                    token: token,
-                    user: {
-                        id: user._id,
-                        username: user.username,
-                        email: user.email,
-                        height: user.height,
-                        weight: user.weight,
-                        age: user.age,
-                        gender: user.gender,
-                        dailyStepGoal: user.dailyStepGoal,
-                        currentSteps: user.currentSteps,
-                    },
-                });
+                if (!req.body.image) {
+                    return res.status(400).json({ error: "Manjka slika za FaceID preverjanje." });
+                }
+
+                try {
+                    const flaskResponse = await fetch("http://localhost:5000/identify", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            username: user.username,
+                            image: req.body.image
+                        })
+                    });
+
+                    const flaskData = await flaskResponse.json();
+
+                    if (flaskData.authenticated && flaskData.user === user.username) {
+                        var token = jwt.sign(
+                            { userId: user._id, username: user.username },
+                            process.env.JWT_SECRET || "skrivnost",
+                            { expiresIn: "7d" }
+                        );
+
+                        return res.json({
+                            message: "Login successful",
+                            token: token,
+                            user: {
+                                id: user._id,
+                                username: user.username,
+                                email: user.email,
+                            },
+                        });
+                    } else {
+                        return res.status(401).json({ error: "FaceID prepoznava ni uspešna." });
+                    }
+
+                } catch (flaskErr) {
+                    return res.status(500).json({ error: "FaceID strežnik ni dosegljiv." });
+                }
             },
         );
     },
@@ -202,7 +187,6 @@ module.exports = {
                     err.status = 400;
                     return next(err);
                 } else {
-                    //return res.render('user/profile', user);
                     return res.json(user);
                 }
             }
