@@ -6,6 +6,7 @@ pandas
 opencv-python
 Pillow
 albumentations
+scikit-learn
 torch
 torchvision
 facenet-pytorch
