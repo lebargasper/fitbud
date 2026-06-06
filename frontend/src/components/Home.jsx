@@ -48,6 +48,7 @@ function Home() {
   const mqttClientRef = useRef(null);
   const [historyRuns, setHistoryRuns] = useState([]);
   const [selectedRun, setSelectedRun] = useState(null);
+  const [onlineUsers, setOnlineUsers] = useState(new Set());
 
   useEffect(() => {
     const fetchData = async () => {
@@ -86,7 +87,6 @@ function Home() {
           
           if (runResponse.ok) {
             const allRuns = await runResponse.json();
-            
             const userRuns = allRuns.filter(run => run.userId === userData._id);
             
             if (userRuns.length > 0) {
@@ -96,7 +96,7 @@ function Home() {
             }
           }
         } catch (err) {
-          console.error("Napaka pri pridobivanju tekov:", err);
+          console.error(err);
         }
 
         setupMQTT(userData._id);
@@ -109,7 +109,8 @@ function Home() {
     };
 
     const setupMQTT = (userId) => {
-      const brokerUrl = 'ws://172.20.10.2:9001'; 
+      const LOCAL_IP = window.location.hostname;
+      const brokerUrl = `ws://${LOCAL_IP}:9001`; 
       const client = mqtt.connect(brokerUrl, {
         clientId: `web-${userId}-${Math.random().toString(16).substr(2, 8)}`,
         keepalive: 30,
@@ -117,17 +118,21 @@ function Home() {
       });
 
       mqttClientRef.current = client;
-      const topic = `fitbud/users/${userId}/location`;
+      const myLocationTopic = `fitbud/users/${userId}/location`;
+      const globalStatusTopic = 'fitbud/users/+/status';
 
       client.on('connect', () => {
         setMqttStatus("Connected. Waiting for device GPS...");
-        client.subscribe(topic, (err) => {
+        client.subscribe(myLocationTopic, (err) => {
+          if (err) console.error(err);
+        });
+        client.subscribe(globalStatusTopic, (err) => {
           if (err) console.error(err);
         });
       });
 
       client.on('message', (receivedTopic, message) => {
-        if (receivedTopic === topic) {
+        if (receivedTopic === myLocationTopic) {
           try {
             const gpsData = JSON.parse(message.toString());
             let lat = gpsData.lat || gpsData.latitude || gpsData.coords?.lat;
@@ -158,6 +163,26 @@ function Home() {
                     avgHeartRate: gpsData.heartRate || prevRun.summary?.avgHeartRate || 0
                   }
                 };
+              });
+            }
+          } catch (e) {
+            console.error(e);
+          }
+        } else if (receivedTopic.startsWith('fitbud/users/') && receivedTopic.endsWith('/status')) {
+          try {
+            const payload = JSON.parse(message.toString());
+            const rUserId = payload.user_id;
+            const status = payload.status;
+
+            if (rUserId) {
+              setOnlineUsers(prevSet => {
+                const newSet = new Set(prevSet);
+                if (status === "online") {
+                  newSet.add(rUserId);
+                } else if (status === "offline") {
+                  newSet.delete(rUserId);
+                }
+                return newSet;
               });
             }
           } catch (e) {
@@ -236,7 +261,7 @@ function Home() {
         <div className="dashboard-grid">
           
           <div className="grid-column">
-            <div className="stats-row">
+            <div className="stats-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '15px' }}>
               <div className="stat-card dark-card">
                 <span className="stat-value">
                   {user?.currentSteps ? user.currentSteps.toLocaleString() : '0'}
@@ -248,6 +273,14 @@ function Home() {
                   {calculateCalories(user?.currentSteps)}
                 </span>
                 <span className="stat-label">Kcal Burned</span>
+              </div>
+              <div className="stat-card" style={{ backgroundColor: '#e0f2fe', color: '#0369a1', display: 'flex', flexDirection: 'column', padding: '20px', borderRadius: '16px' }}>
+                <span className="stat-value" style={{ fontSize: '28px', fontWeight: '800' }}>
+                  {onlineUsers.size}
+                </span>
+                <span className="stat-label" style={{ color: '#0c4a6e', fontSize: '12px', fontWeight: '600', textTransform: 'uppercase', marginTop: '5px' }}>
+                  Connected Devices
+                </span>
               </div>
             </div>
 
