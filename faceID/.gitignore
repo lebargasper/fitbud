@@ -1,6 +1,7 @@
 data/raw/
 data/processed/
 data/augmented/
+/registered_users
 results/
 *.jpg
 *.png

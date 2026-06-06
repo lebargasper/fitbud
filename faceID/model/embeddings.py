@@ -14,9 +14,18 @@ preprocess = transforms.Compose([
     transforms.ToTensor(),
 ])
 
-def get_embedding(path: str):
+def get_embedding(image_input):
     try:
-        img = Image.open(path).convert("RGB")
+        if isinstance(image_input, str):
+            img = Image.open(image_input).convert("RGB")
+        elif isinstance(image_input, np.ndarray):
+            img = image_input
+
+            if img.dtype != np.uint8:
+                img = np.clip(img * 255, 0, 255).astype(np.uint8)
+
+            img = Image.fromarray(img).convert("RGB")
+
         face_tensor = preprocess(img).unsqueeze(0).to(device)
 
         with torch.no_grad():
@@ -24,9 +33,11 @@ def get_embedding(path: str):
 
         emb = emb.cpu().numpy().squeeze()
         emb = emb / np.linalg.norm(emb)
+
         return emb
+
     except Exception as e:
-        print(f"Napaka pri obdelavi slike {path}: {e}")
+        print(f"Embedding error: {e}")
         return None
 
 def build_embeddings(csv_path: str):
