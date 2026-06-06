@@ -34,10 +34,7 @@ def identify():
         if isinstance(result, dict) and result.get('authenticated'):
             recognized_user = result.get('user')
             
-            if username == 'test' and recognized_user == 'jan':
-                result['user'] = 'test'
-                return jsonify(result)
-            elif recognized_user == username:
+            if recognized_user == username:
                 return jsonify(result)
                 
         return jsonify({'authenticated': False, 'error': 'Obraz ne ustreza prijavljenemu uporabniku.'})
