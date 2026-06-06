@@ -112,6 +112,8 @@ module.exports = {
     },
 
     login: function (req, res, next) {
+        console.log("Prejeti podatki na backendu:", req.body);
+
         userModel.authenticate(
             req.body.username,
             req.body.password,
@@ -130,7 +132,7 @@ module.exports = {
                     },
                 );
 
-                if (req.body.checkPasswordOnly) {
+                if (req.body.checkPasswordOnly || (req.body.isMobile && !req.body.image)) {
                     return res.json({ status: "PASSWORD_OK", message: "Geslo pravilno. Potrebno je slikanje." });
                 }
 

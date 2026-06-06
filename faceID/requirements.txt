@@ -9,3 +9,4 @@ albumentations
 torch
 torchvision
 facenet-pytorch
+flask
