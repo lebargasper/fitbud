@@ -10,21 +10,21 @@ Uporablja se kot dodatni varnostni korak pri prijavi v mobilno aplikacijo.
 ```
 FaceID/
 ├── data/
-│   ├── raw/           # Surove slike, zajete s kamere (ni na Gitu)
-│   ├── processed/     # Predobdelane slike (ni na Gitu)
-│   ├── augmented/     # Augmentirane slike (ni na Gitu)
-│   ├── train/         # Učne slike (ni na Gitu)
-│   ├── val/           # Validacijske slike (ni na Gitu)
-│   ├── test/          # Testne slike (ni na Gitu)
-│   └── labels.csv     # Seznam vseh slik z labeli (ni na Gitu)
+│   ├── raw/           # Surove slike, zajete s kamere
+│   ├── processed/     # Predobdelane slike
+│   ├── augmented/     # Augmentirane slike
+│   ├── train/         # Učne slike
+│   ├── val/           # Validacijske slike
+│   ├── test/          # Testne slike
+│   └── labels.csv     # Seznam vseh slik z labeli
 ├── scripts/
 │   ├── capture.py          # Zajem slik z webcama
 │   ├── preprocessing.py    # Predobdelava slik
 │   ├── augmentation.py     # Augmentacija podatkov
 │   ├── split_dataset.py    # Razdelitev na train/val/test
-│   ├── deploy.prototxt           # DNN model config (ni na Gitu)
-│   └── res10_300x300_ssd_iter_140000.caffemodel  # DNN model (ni na Gitu)
-├── models/            # Shranjeni modeli (ni na Gitu)
+│   ├── run_pipeline.py     # Zažene celoten pipeline naenkrat
+│   ├── deploy.prototxt           # DNN model config
+│   └── res10_300x300_ssd_iter_140000.caffemodel  # DNN model
 ├── .gitignore
 └── README.md
 ```
@@ -33,24 +33,36 @@ FaceID/
 
 ## Namestitev
 
+### Windows
 ```bash
 py -m pip install opencv-python numpy albumentations
 ```
 
-> ⚠️ Prepričaj se da imaš `opencv-python` in **ne** `opencv-python-headless`, sicer webcam okno ne bo delovalo.
+### macOS / Linux
+```bash
+pip3 install opencv-python numpy albumentations
+```
+
+Prepričaj se da imaš `opencv-python` in **ne** `opencv-python-headless`, sicer webcam okno ne bo delovalo.
+
+Skripte zahtevajo **Python 3.9 ali novejši**.
 
 ---
 
 ## DNN model fajli
 
-Prenesi oba fajla in ju daj v `scripts/` mapo:
+Prenesi oba fajla, če nista v scripts in ju daj v `scripts/` mapo:
 
+### Windows
 ```bash
 py -c "import urllib.request; urllib.request.urlretrieve('https://raw.githubusercontent.com/opencv/opencv/master/samples/dnn/face_detector/deploy.prototxt', 'scripts/deploy.prototxt')"
+py -c "import urllib.request; urllib.request.urlretrieve('https://github.com/opencv/opencv_3rdparty/raw/dnn_samples_face_detector_20170830/res10_300x300_ssd_iter_140000.caffemodel', 'scripts/res10_300x300_ssd_iter_140000.caffemodel')"
 ```
 
+### macOS / Linux
 ```bash
-py -c "import urllib.request; urllib.request.urlretrieve('https://github.com/opencv/opencv_3rdparty/raw/dnn_samples_face_detector_20170830/res10_300x300_ssd_iter_140000.caffemodel', 'scripts/res10_300x300_ssd_iter_140000.caffemodel')"
+python3 -c "import urllib.request; urllib.request.urlretrieve('https://raw.githubusercontent.com/opencv/opencv/master/samples/dnn/face_detector/deploy.prototxt', 'scripts/deploy.prototxt')"
+python3 -c "import urllib.request; urllib.request.urlretrieve('https://github.com/opencv/opencv_3rdparty/raw/dnn_samples_face_detector_20170830/res10_300x300_ssd_iter_140000.caffemodel', 'scripts/res10_300x300_ssd_iter_140000.caffemodel')"
 ```
 
 ---
@@ -59,13 +71,14 @@ py -c "import urllib.request; urllib.request.urlretrieve('https://github.com/ope
 
 Zaženi webcam skripto z imenom uporabnika:
 
+### Windows
 ```bash
 py scripts/capture.py --user ime_uporabnika
 ```
 
-Primer:
+### macOS / Linux
 ```bash
-py scripts/capture.py --user gasper
+python3 scripts/capture.py --user ime_uporabnika
 ```
 
 **Kontrole:**
@@ -77,63 +90,43 @@ Priporočeno: **vsaj 20 slik** na osebo, različni koti in osvetlitev.
 
 ---
 
-## Predobdelava slik
-
-```bash
-py scripts/preprocessing.py
-```
-
-Za vsako sliko izvede:
-1. Zaznavo in izrez obraza (DNN)
-2. Resize na 160×160 px
-3. Pretvorba BGR → RGB
-4. Linearizacija kontrasta (CLAHE)
-5. Normalizacija 0-255 → 0.0-1.0
-
-Rezultati se shranijo v `data/processed/`.
-
----
-
-## Augmentacija podatkov
-
-```bash
-py scripts/augmentation.py
-```
-
-Iz vsake slike ustvari **8 augmentiranih različic** z:
-- horizontalnim flipom
-- rotacijo ±15°
-- spremembo svetlosti/kontrasta
-- Gaussian blurom
-- šumom
-- random cropom
-
-Rezultati se shranijo v `data/augmented/`.
-
----
-
-## Razdelitev podatkov
-
-```bash
-py scripts/split_dataset.py
-```
-
-Razdeli podatke v razmerju **70% train / 15% val / 15% test**.  
-Ustvari tudi `data/labels.csv` za Člana 2.
-
----
-
 ## Celoten pipeline (po vrstnem redu)
 
+### Možnost 1 – vse naenkrat (priporočeno)
+
+#### Windows
 ```bash
-py scripts/capture.py --user ime_uporabnika
+py scripts/run_pipeline.py
+```
+
+#### macOS / Linux
+```bash
+python3 scripts/run_pipeline.py
+```
+
+### Možnost 2 – korak za korakom
+
+#### Windows
+```bash
 py scripts/preprocessing.py
 py scripts/augmentation.py
 py scripts/split_dataset.py
 ```
+
+#### macOS / Linux
+```bash
+python3 scripts/preprocessing.py
+python3 scripts/augmentation.py
+python3 scripts/split_dataset.py
+```
+
+Pipeline izvede:
+1. **preprocessing.py** – izrez obraza, resize, normalizacija → `data/processed/`
+2. **augmentation.py** – 8 različic na sliko → `data/augmented/`
+3. **split_dataset.py** – 70/15/15 razdelitev → `data/train/`, `data/val/`, `data/test/` + `labels.csv`
 
 ---
 
 ## Avtor
 
-**Član 1** – zajem, predobdelava in augmentacija podatkov
+**Gašper Lebar - član 1** – zajem, predobdelava in augmentacija podatkov

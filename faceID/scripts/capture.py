@@ -21,7 +21,7 @@ def load_detector() -> cv2.dnn_Net:
 
 # Zazna obraz in vrne koordinateobraza
 def detect_face(image: np.ndarray,
-                net: cv2.dnn_Net) -> tuple | None:
+                net: cv2.dnn_Net):
     h, w = image.shape[:2]
 
     blob = cv2.dnn.blobFromImage(
@@ -51,8 +51,8 @@ def detect_face(image: np.ndarray,
     return best_face
 
 # Odpre webcam in zajema slike za uporabnika.
-#   PRESLEDNICA = shrani sliko
-#   Q           = zapri
+#   SPACE = shrani sliko
+#   Q     = zapri
 def capture(user_name: str):
     out_dir = RAW_DIR / user_name
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -63,6 +63,10 @@ def capture(user_name: str):
 
     net = load_detector()
     cap = cv2.VideoCapture(0)
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+    cap.set(cv2.CAP_PROP_AUTOFOCUS, 1)
+    cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 1)
 
     if not cap.isOpened():
         raise RuntimeError("Ne morem odpreti webcama!")

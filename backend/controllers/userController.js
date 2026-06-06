@@ -55,6 +55,11 @@ module.exports = {
             username: req.body.username,
             password: req.body.password,
             email: req.body.email,
+            height: req.body.height || 0,
+            weight: req.body.weight || 0,
+            age: req.body.age || 0,
+            gender: req.body.gender || "",
+            dailyStepGoal: req.body.dailyStepGoal || 0,
         });
 
         user.save(function (err, user) {
@@ -64,13 +69,11 @@ module.exports = {
                     error: err,
                 });
             }
-
             const token = jwt.sign(
                 { userId: user._id, username: user.username },
                 process.env.JWT_SECRET,
                 { expiresIn: "7d" },
             );
-
             return res.status(201).json({
                 token: token,
                 user: {
@@ -147,23 +150,29 @@ module.exports = {
             req.body.password,
             function (err, user) {
                 if (err || !user) {
-                    var err = new Error("Wrong username or paassword");
-                    err.status = 401;
-                    return next(err);
+                    var loginErr = new Error("Wrong username or password");
+                    loginErr.status = 401;
+                    return next(loginErr);
                 }
 
-                const token = jwt.sign(
-                    {
-                        userId: user._id,
-                        username: user.username,
-                    },
-                    process.env.JWT_SECRET,
-                    {
-                        expiresIn: "7d",
+                userModel.findOneAndUpdate(
+                    { _id: user._id },
+                    { lastLogin: new Date() },
+                    function (updateErr) {
+                        if (updateErr)
+                            console.error(
+                                "lastLogin update failed:",
+                                updateErr,
+                            );
                     },
                 );
 
-                //res.redirect('/users/profile');
+                const token = jwt.sign(
+                    { userId: user._id, username: user.username },
+                    process.env.JWT_SECRET,
+                    { expiresIn: "7d" },
+                );
+
                 return res.json({
                     message: "Login successful",
                     token: token,
@@ -171,6 +180,12 @@ module.exports = {
                         id: user._id,
                         username: user.username,
                         email: user.email,
+                        height: user.height,
+                        weight: user.weight,
+                        age: user.age,
+                        gender: user.gender,
+                        dailyStepGoal: user.dailyStepGoal,
+                        currentSteps: user.currentSteps,
                     },
                 });
             },
