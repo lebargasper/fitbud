@@ -1,0 +1,11 @@
+# FaceID – model requirements
+# Python 3.12
+
+numpy
+pandas
+opencv-python
+Pillow
+albumentations
+torch
+torchvision
+facenet-pytorch
