@@ -7,7 +7,7 @@ import {
     ActivityIndicator,
 } from "react-native";
 import { useAuth } from "./_layout";
-import { disconnectMQTT } from "../../services/mqttService";
+import { disconnectMQTT, setUserCountListener, getConnectedUsersCount } from "../../services/mqttService";
 import {
     fetchWeatherForCurrentLocation,
     WeatherData,
@@ -32,6 +32,7 @@ export default function Hello() {
     const [weather, setWeather] = useState<WeatherData | null>(null);
     const [weatherLoading, setWeatherLoading] = useState(true);
     const [weatherError, setWeatherError] = useState(false);
+    const [connectedUsers, setConnectedUsers] = useState(0);
 
     useEffect(() => {
         fetchWeatherForCurrentLocation()
@@ -42,6 +43,18 @@ export default function Hello() {
             .catch(() => setWeatherError(true))
             .finally(() => setWeatherLoading(false));
     }, []);
+
+    useEffect(() => {
+    setUserCountListener((count) => {
+        setConnectedUsers(count);
+    });
+
+    setConnectedUsers(getConnectedUsersCount());
+
+    return () => {
+        setUserCountListener(() => {});
+    };
+}, []);
 
     const handleLogout = async () => {
         disconnectMQTT();
@@ -93,6 +106,10 @@ export default function Hello() {
                     </>
                 )}
             </View>
+
+            <Text style={{ fontSize: 16, fontWeight: "600" }}>
+                Connected users: {connectedUsers}
+            </Text>
 
             <TouchableOpacity
                 style={styles.button}
