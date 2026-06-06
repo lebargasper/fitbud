@@ -112,7 +112,7 @@ module.exports = {
     },
 
     login: function (req, res, next) {
-        console.log("Prejeti podatki na backendu:", req.body);
+//        console.log("Prejeti podatki na backendu:", req.body);
 
         userModel.authenticate(
             req.body.username,
