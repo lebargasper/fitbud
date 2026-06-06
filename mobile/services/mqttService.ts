@@ -11,6 +11,14 @@ let client: mqtt.MqttClient | null = null;
 let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
 let onConnectedCallback: (() => void) | null = null;
 
+const onlineUsers = new Set<string>();
+export const getConnectedUsersCount = () => onlineUsers.size;
+let onUserCountChange: ((count: number) => void) | null = null;
+
+export const setUserCountListener = (cb: (count: number) => void) => {
+    onUserCountChange = cb;
+};
+
 export const connectMQTT = (userId: string, onConnected?: () => void) => {
     if (client) return;
 
@@ -48,8 +56,49 @@ export const connectMQTT = (userId: string, onConnected?: () => void) => {
         if (heartbeatInterval) clearInterval(heartbeatInterval);
         heartbeatInterval = setInterval(() => sendHeartbeat(), 30000);
 
+        client?.subscribe("fitbud/users/+/status", (err) => {
+            if (err) {
+                console.error("Subscribe error:", err);
+            }
+        });
+
         if (onConnectedCallback !== null) {
             (onConnectedCallback as () => void)();
+        }
+    });
+    
+    client.subscribe("fitbud/users/+/status", (err) => {
+      if (!err) {
+          console.log("Subscribed");
+
+          setTimeout(() => {
+              onUserCountChange?.(onlineUsers.size);
+          }, 500);
+      }
+    });
+
+    client.on("message", (topic, message) => {
+        try {
+            const payload = JSON.parse(message.toString());
+
+            const userId = payload.user_id;
+            const status = payload.status;
+
+            if (!userId) return;
+
+            if (status === "online") {
+                onlineUsers.add(userId);
+            }
+
+            if (status === "offline") {
+                onlineUsers.delete(userId);
+            }
+
+            console.log("Connected users:", onlineUsers.size);
+
+            onUserCountChange?.(onlineUsers.size);
+        } catch (e) {
+            console.error("MQTT parse error:", e);
         }
     });
 
