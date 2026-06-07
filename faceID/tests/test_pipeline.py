@@ -6,9 +6,9 @@ import sys
  
 sys.path.append(str(Path(__file__).resolve().parents[1] / "scripts"))
  
-from preprocessing import convert_color_space, normalize_pixels
+from preprocessing import convert_color_space
 from augmentation import get_augmentation_pipeline, augment_image
-from split_dataset import split_list, split_dataset
+from split_dataset import split_list
 
 @pytest.fixture
 def dummy_image():
@@ -33,6 +33,12 @@ def test_augment_image_count(dummy_image):
     pipeline = get_augmentation_pipeline()
     augmented = augment_image(dummy_image, pipeline, num=8)
     assert len(augmented) == 8
+
+def test_augment_image_shape(dummy_image):
+    pipeline = get_augmentation_pipeline()
+    augmented = augment_image(dummy_image, pipeline, num=3)
+    for img in augmented:
+        assert img.shape == (160, 160, 3)
 
 # for split dataset
 def test_split_list_count():
