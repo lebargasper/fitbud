@@ -24,21 +24,23 @@ services:
     depends_on:
       - mqtt-broker
     restart: always
-
+    
   mobile:
     build: ./mobile
     container_name: fitbud-mobile
     ports:
-      - "8081:8081"
-      - "19000:19000"
-      - "19001:19001"
-      - "19002:19002"
+        - "8081:8081"
+        - "19000:19000"
+        - "19001:19001"
+        - "19002:19002"
     volumes:
-      - ./mobile:/app
-      - /app/node_modules
+        - ./mobile:/app
+        - /app/node_modules
     environment:
-      - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
-      - REACT_NATIVE_PACKAGER_HOSTNAME=${LOCAL_IP}
+        - EXPO_PUBLIC_BACKEND_IP=${LOCAL_IP}
+        - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
+        - CHOKIDAR_USEPOLLING=true
+        - REACT_NATIVE_PACKAGER_HOSTNAME=${LOCAL_IP}
     restart: always
 
   frontend:
