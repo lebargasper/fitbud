@@ -20,10 +20,15 @@ function ChangeMapCenter({ center }) {
   return null;
 }
 
-const formatDate = (dateStr) => {
+const formatDate = (dateStr, includeTime = false) => {
   if (!dateStr) return '';
   const d = new Date(dateStr);
-  return d.toLocaleDateString('sl-SI', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const options = { day: '2-digit', month: '2-digit', year: 'numeric' };
+  if (includeTime) {
+    options.hour = '2-digit';
+    options.minute = '2-digit';
+  }
+  return d.toLocaleDateString('sl-SI', options);
 };
 
 const getTodayString = () => {
@@ -319,7 +324,7 @@ function Home() {
                   <span>{selectedRun.status === "active" ? "Live Run Session" : "Selected Run Summary"}</span>
                   <span style={{ fontSize: '11px', background: selectedRun.status === "active" ? '#ff3b30' : '#4f46e5', color: '#fff', padding: '3px 8px', borderRadius: '10px', fontWeight: 'bold', textTransform: 'uppercase' }}>{selectedRun.status === "active" ? "Active" : "Saved Run"}</span>
                 </h3>
-                <p style={{ fontSize: '12px', color: '#666', marginTop: '-10px', marginBottom: '15px' }}>{formatDate(selectedRun.startTime)}</p>
+                <p style={{ fontSize: '12px', color: '#666', marginTop: '-10px', marginBottom: '15px' }}>{formatDate(selectedRun.startTime, true)}</p>
                 <div className="bio-grid">
                   <div className="bio-item"><span className="bio-label">Distance</span><span className="bio-value">{selectedRun.summary?.distanceMeters ? `${(selectedRun.summary.distanceMeters / 1000).toFixed(2)} km` : '0.00 km'}</span></div>
                   <div className="bio-item"><span className="bio-label">Avg Speed</span><span className="bio-value">{selectedRun.summary?.avgSpeed ? `${Number(selectedRun.summary.avgSpeed).toFixed(1)} km/h` : '--'}</span></div>
@@ -391,7 +396,9 @@ function Home() {
             </div>
 
             <div className="section-card" style={{ backgroundColor: '#ffffff', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)', padding: '20px' }}>
-              <h3 className="section-title" style={{ marginBottom: '15px' }}>Calorie Diary (MFP Style)</h3>
+              <h3 className="section-title" style={{ marginBottom: '15px' }}>
+                Dnevnik kalorij za {formatDate(selectedDate)}
+              </h3>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -439,7 +446,7 @@ function Home() {
               const isSelected = selectedRun?._id === run._id;
               return (
                 <div key={run._id} onClick={() => setSelectedRun(run)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderRadius: '12px', backgroundColor: isSelected ? '#f0f3ff' : '#f9f9f9', border: isSelected ? '2px solid #4f46e5' : '1px solid #eee', cursor: 'pointer' }}>
-                  <div><span style={{ fontWeight: '600', display: 'block', color: isSelected ? '#4f46e5' : '#111' }}>Run on {formatDate(run.startTime)}</span></div>
+                  <div><span style={{ fontWeight: '600', display: 'block', color: isSelected ? '#4f46e5' : '#111' }}>Run on {formatDate(run.startTime, true)}</span></div>
                   <div style={{ textAlign: 'right' }}><span style={{ fontSize: '16px', fontWeight: '700', color: '#111', display: 'block' }}>{run.summary?.distanceMeters ? `${(run.summary.distanceMeters / 1000).toFixed(2)} km` : '0.00 km'}</span></div>
                 </div>
               );
