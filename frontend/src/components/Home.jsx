@@ -31,6 +31,24 @@ const getTodayString = () => {
   return d.toISOString().split('T')[0];
 };
 
+function getWeatherEmoji(code, isDay) {
+  if (code === undefined || code === null) return "🌡️";
+  const numericCode = Number(code);
+  const dayBoolean = isDay !== undefined ? Boolean(isDay) : true;
+  
+  if (numericCode === 0) return dayBoolean ? "☀️" : "🌙";
+  if (numericCode <= 2) return dayBoolean ? "⛅" : "🌙";
+  if (numericCode === 3) return "☁️";
+  if (numericCode <= 48) return "🌫️";
+  if (numericCode <= 67) return "🌧️";
+  if (numericCode <= 77) return "❄️";
+  if (numericCode <= 82) return "🌦️";
+  if (numericCode <= 99) return "⛈️";
+  return "🌡️";
+}
+
+const defaultCenter = [46.6213, 16.3201];
+
 function Home() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
@@ -46,6 +64,40 @@ function Home() {
   const [calorieLog, setCalorieLog] = useState({ breakfast: 0, lunch: 0, dinner: 0, snack: 0 });
   const [inputCalories, setInputCalories] = useState("");
   const [selectedMeal, setSelectedMeal] = useState("breakfast");
+  const [weather, setWeather] = useState(null);
+  
+  useEffect(() => {
+    const fetchWeather = async () => {
+      try {
+        const token = localStorage.getItem('userToken');
+        const LOCAL_IP = window.location.hostname;
+
+        const lat = location.latitude ?? defaultCenter[0];
+        const lon = location.longitude ?? defaultCenter[1];
+
+        const wRes = await fetch(
+          `http://${LOCAL_IP}:3000/weather/location?lat=${lat}&lon=${lon}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        if (!wRes.ok) throw new Error('Weather fetch failed');
+        const wData = await wRes.json();
+        if (wData) setWeather(wData);
+
+      } catch (err) {
+        console.error('Weather fetch failed:', err);
+      }
+    };
+
+    fetchWeather();
+
+    const interval = setInterval(() => {
+      fetchWeather();
+    }, 60000);
+
+    return () => clearInterval(interval);
+
+  }, [location.latitude, location.longitude]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -219,10 +271,14 @@ function Home() {
 
   const totalCalories = calorieLog.breakfast + calorieLog.lunch + calorieLog.dinner + calorieLog.snack;
   const runPositions = selectedRun?.route ? selectedRun.route.map(pt => [pt.lat, pt.lng]) : [];
-  const defaultCenter = [46.6213, 16.3201];
-  const currentCenter = location.latitude && location.longitude ? [location.latitude, location.longitude] : (runPositions.length > 0 ? runPositions[runPositions.length - 1] : defaultCenter);
+  
+  const currentCenter = location.latitude && location.longitude 
+    ? [location.latitude, location.longitude] 
+    : (runPositions.length > 0 ? runPositions[runPositions.length - 1] : defaultCenter);
 
-  if (loading) return <div className="dashboard-container"><p>Loading live data from Fitbud Database...</p></div>;
+  if (loading) {
+    return <div className="dashboard-container"><p>Loading live data from Fitbud Database...</p></div>;
+  }
 
   return (
     <div className="dashboard-container">
@@ -258,7 +314,7 @@ function Home() {
             </div>
 
             {selectedRun && (
-              <div className="section-card" style={selectedRun.status === "active" ? { borderColor: '#ff3b30', borderWidth: '1px', borderStyle: 'solid', background: '#fff9f9' } : {}}>
+              <div className="section-card" style={selectedRun.status === "active" ? { borderColor: '#ff3b30', borderWidth: '1px', borderStyle: 'solid', background: '#fff9f9', marginBottom: '20px' } : { marginBottom: '20px' }}>
                 <h3 className="section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span>{selectedRun.status === "active" ? "Live Run Session" : "Selected Run Summary"}</span>
                   <span style={{ fontSize: '11px', background: selectedRun.status === "active" ? '#ff3b30' : '#4f46e5', color: '#fff', padding: '3px 8px', borderRadius: '10px', fontWeight: 'bold', textTransform: 'uppercase' }}>{selectedRun.status === "active" ? "Active" : "Saved Run"}</span>
@@ -272,7 +328,7 @@ function Home() {
               </div>
             )}
 
-            <div className="section-card">
+            <div className="section-card" style={{ marginBottom: '20px' }}>
               <h3 className="section-title">Your Bio & Goals</h3>
               <div className="bio-grid">
                 <div className="bio-item"><span className="bio-label">Weight</span><span className="bio-value">{user?.weight ? `${user.weight} kg` : '--'}</span></div>
@@ -280,6 +336,38 @@ function Home() {
                 <div className="bio-item"><span className="bio-label">Daily Goal</span><span className="bio-value">{user?.dailyStepGoal ? `${user.dailyStepGoal.toLocaleString()} steps` : '--'}</span></div>
               </div>
             </div>
+
+            {weather && (
+              <div className="section-card" style={{ marginBottom: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                  <h3 className="section-title" style={{ margin: 0 }}>Vreme na poti</h3>
+                  <span style={{ fontSize: '12px', color: '#666', fontWeight: '600' }}>
+                    {weather?.location || 'Trenutna lokacija'}
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '5px 0 15px 0', fontSize: '42px' }}>
+                  {getWeatherEmoji(weather?.weather?.weatherCode || weather?.weatherCode, weather?.weather?.isDay || weather?.isDay)}
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
+                  {[
+                    { label: 'Temp', value: weather?.weather?.temperature !== undefined ? `${weather.weather.temperature}°C` : (weather?.temperature !== undefined ? `${weather.temperature}°C` : '--') },
+                    { label: 'Veter', value: weather?.weather?.wind?.speed !== undefined ? `${weather.weather.wind.speed} km/h` : (weather?.wind?.speed !== undefined ? `${weather.wind.speed} km/h` : '--') },
+                    { label: 'Vlaga', value: weather?.weather?.humidity !== undefined ? `${weather.weather.humidity}%` : (weather?.humidity !== undefined ? `${weather.humidity}%` : '--') },
+                    { label: 'Počutje', value: weather?.weather?.feelsLike !== undefined ? `${weather.weather.feelsLike}°C` : (weather?.feelsLike !== undefined ? `${weather.feelsLike}°C` : '--') },
+                  ].map(({ label, value }) => (
+                    <div key={label} style={{
+                      background: '#f5f5f5', borderRadius: '12px',
+                      padding: '14px 8px', textAlign: 'center'
+                    }}>
+                      <span style={{ fontSize: '14px', fontWeight: '700', display: 'block', marginBottom: '4px' }}>{value}</span>
+                      <span style={{ fontSize: '11px', color: '#666', textTransform: 'uppercase', fontWeight: '600' }}>{label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="grid-column">
@@ -341,7 +429,6 @@ function Home() {
                 </div>
               </div>
             </div>
-
           </div>
         </div>
 
