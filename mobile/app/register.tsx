@@ -80,13 +80,7 @@ export default function Register() {
                 );
                 return;
             }
-
-            await saveToken(data.token);
-
-            const id = await getUserId();
-            connectMQTT(id!, () => {
-                startLocationTracking(id!, publishLocation);
-            });
+            
             router.replace("/login");
         } catch (error) {
             Alert.alert("Error", "Network error, please try again");
