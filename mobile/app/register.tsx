@@ -81,7 +81,7 @@ export default function Register() {
                 return;
             }
             
-            router.replace("/login");
+            router.replace({ pathname: "./register-face", params: { username } });
         } catch (error) {
             Alert.alert("Error", "Network error, please try again");
             console.error("Network error:", error);
