@@ -1,0 +1,36 @@
+import pytest
+import cv2
+import numpy as np
+from pathlib import Path
+import sys
+ 
+sys.path.append(str(Path(__file__).resolve().parents[1] / "scripts"))
+ 
+from preprocessing import convert_color_space, normalize_pixels
+from augmentation import get_augmentation_pipeline, augment_image
+from split_dataset import split_list, split_dataset
+
+@pytest.fixture
+def dummy_image():
+    return np.random.randint(0, 255, (160, 160, 3), dtype=np.uint8)
+ 
+@pytest.fixture
+def dummy_augmented_dir(tmp_path):
+    user_dir = tmp_path / "data" / "augmented" / "test_user"
+    user_dir.mkdir(parents=True)
+    for i in range(10):
+        img = np.random.randint(0, 255, (160, 160, 3), dtype=np.uint8)
+        cv2.imwrite(str(user_dir / f"img_{i:03d}.png"), img)
+    return tmp_path
+
+# for preprocessing.py
+def test_convert_color_space_shape(dummy_image):
+    """Pretvorba BGR→RGB ohrani dimenzije."""
+    rgb = convert_color_space(dummy_image)
+    assert rgb.shape == dummy_image.shape
+
+# for augmentation
+def test_augment_image_count(dummy_image):
+    pipeline = get_augmentation_pipeline()
+    augmented = augment_image(dummy_image, pipeline, num=8)
+    assert len(augmented) == 8
