@@ -31,6 +31,8 @@ const getTodayString = () => {
   return d.toISOString().split('T')[0];
 };
 
+const defaultCenter = [46.6213, 16.3201];
+
 function Home() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
@@ -46,6 +48,40 @@ function Home() {
   const [calorieLog, setCalorieLog] = useState({ breakfast: 0, lunch: 0, dinner: 0, snack: 0 });
   const [inputCalories, setInputCalories] = useState("");
   const [selectedMeal, setSelectedMeal] = useState("breakfast");
+  const [weather, setWeather] = useState(null);
+  
+  useEffect(() => {
+    const fetchWeather = async () => {
+      try {
+        const token = localStorage.getItem('userToken');
+        const LOCAL_IP = window.location.hostname;
+
+        const lat = location.latitude ?? defaultCenter[0];
+        const lon = location.longitude ?? defaultCenter[1];
+
+        const wRes = await fetch(
+          `http://${LOCAL_IP}:3000/weather/location?lat=${lat}&lon=${lon}`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        if (!wRes.ok) throw new Error('Weather fetch failed');
+        const wData = await wRes.json();
+        if (wData) setWeather(wData);
+
+      } catch (err) {
+        console.error('Weather fetch failed:', err);
+      }
+    };
+
+    fetchWeather();
+
+    const interval = setInterval(() => {
+      fetchWeather();
+    }, 60000);
+
+    return () => clearInterval(interval);
+
+  }, [location.latitude, location.longitude]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -219,11 +255,15 @@ function Home() {
 
   const totalCalories = calorieLog.breakfast + calorieLog.lunch + calorieLog.dinner + calorieLog.snack;
   const runPositions = selectedRun?.route ? selectedRun.route.map(pt => [pt.lat, pt.lng]) : [];
-  const defaultCenter = [46.6213, 16.3201];
-  const currentCenter = location.latitude && location.longitude ? [location.latitude, location.longitude] : (runPositions.length > 0 ? runPositions[runPositions.length - 1] : defaultCenter);
+  
+  const currentCenter = location.latitude && location.longitude 
+    ? [location.latitude, location.longitude] 
+    : (runPositions.length > 0 ? runPositions[runPositions.length - 1] : defaultCenter);
 
-  if (loading) return <div className="dashboard-container"><p>Loading live data from Fitbud Database...</p></div>;
-
+  if (loading) {
+    return <div className="dashboard-container"><p>Loading live data from Fitbud Database...</p></div>;
+  }
+  console.log("WEATHER STATE:", weather);
   return (
     <div className="dashboard-container">
       <nav className="navbar">
@@ -300,6 +340,32 @@ function Home() {
                   <ChangeMapCenter center={currentCenter} />
                 </MapContainer>
               </div>
+              {weather && (
+              <div className="section-card" style={{ marginTop: '16px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                  <h3 className="section-title" style={{ margin: 0 }}>Vreme na poti</h3>
+                  <span style={{ fontSize: '12px', color: '#666' }}>
+                    {weather.location || 'Trenutna lokacija'}
+                  </span>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
+                  {[
+                    { label: 'Temperatura', value: `${weather.weather.temperature ?? '--'}°C` },
+                    { label: 'Veter', value: `${weather.weather.wind.speed ?? '--'} km/h` },
+                    { label: 'Vlažnost', value: `${weather.weather.humidity ?? '--'}%` },
+                    { label: 'Počutje', value: weather.weather.feelsLike ?? '--' },
+                  ].map(({ label, value }) => (
+                    <div key={label} style={{
+                      background: '#f5f5f5', borderRadius: '12px',
+                      padding: '14px', textAlign: 'center'
+                    }}>
+                      <span style={{ fontSize: '18px', fontWeight: '700', display: 'block' }}>{value}</span>
+                      <span style={{ fontSize: '12px', color: '#666', textTransform: 'uppercase' }}>{label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             </div>
 
             <div className="section-card" style={{ backgroundColor: '#ffffff', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)', padding: '20px' }}>
