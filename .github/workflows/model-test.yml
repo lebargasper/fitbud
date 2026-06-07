@@ -1,0 +1,34 @@
+name: Model Tests
+
+on:
+    push:
+        branches:
+            - main
+            - dev
+            - KAN-49-FaceId-algorithm
+    pull_request:
+        branches:
+            - main
+            - dev
+
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout kode
+              uses: actions/checkout@v3
+
+            - name: Nastavi Python 3.12
+              uses: actions/setup-python@v4
+              with:
+                  python-version: "3.12"
+
+            - name: Namesti odvisnosti
+              run: |
+                  cd faceID
+                  pip install -r requirements.txt
+
+            - name: Zaženi teste
+              run: |
+                  cd faceID
+                  pytest tests/test_identify.py -v

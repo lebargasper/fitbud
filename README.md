@@ -18,8 +18,6 @@ Uporabnik lahko:
 - analiza GPS podatkov (razdalja, tempo, pot)
 - integracija vremenskih podatkov
 - pametna priporočila vadbe (outdoor / indoor)
-- motivacija za redno vadbo
-- prikaz statistike napredka
 
 ---
 
@@ -27,8 +25,7 @@ Uporabnik lahko:
 
 ### Uporabnikovi podatki
 - osnovni profil (starost, spol, višina, teža)
-- nivo telesne pripravljenosti
-- zgodovina aktivnosti
+
 
 **Namen:** personalizacija in izračun statistike (npr. kalorije, napredek)
 
@@ -79,7 +76,6 @@ Uporabnik dobi:
 - porabljene kalorije
 - zgodovino aktivnosti
 - priporočila vadbe glede na vreme
-- tedenski/mesečni napredek
 
 ---
 
@@ -98,6 +94,28 @@ Uporabnik dobi:
 **API-ji:**
 - AccuWeather / OpenWeather
 - Google Maps API
+
+---
+
+## Zagon strežnika MQTT
+V korenu projekta zaženite ukaz:
+docker-compose up -d
+
+### Integracija MQTT
+Za izpolnitev zahtev o zaznavanju aktivnih uporabnikov sta implementirana mehanizma **Heartbeat** in **Last Will (LWT)**. Vsa statusna sporočila se pošiljajo na isti spodnji topic.
+
+* **Topic:** `fitbud/users/<user_id>/status`
+
+#### 1. Heartbeat (Zaznavanje aktivnih naprav)
+Mobilna aplikacija po uspešni povezavi vsakih 30 sekund pošlje "heartbeat" sporočilo, ki potrjuje, da je uporabnik še vedno aktiven.
+* **Primer JSON sporočila:**
+json
+{
+  "user_id": "user123",
+  "status": "online",
+  "timestamp": "2026-05-20T21:30:00Z",
+  "message": "Device is active"
+}
 
 ---
 

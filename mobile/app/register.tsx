@@ -10,17 +10,36 @@ import {
     KeyboardAvoidingView,
     Platform,
     Alert,
+    ScrollView,
 } from "react-native";
+import { getUserId, saveToken } from "@/services/tokenService";
+import { connectMQTT, publishLocation } from "@/services/mqttService";
+import { startLocationTracking } from "@/services/locationService";
 
 export default function Register() {
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const [height, setHeight] = useState("");
+    const [weight, setWeight] = useState("");
+    const [age, setAge] = useState("");
+    const [gender, setGender] = useState("");
+    const [dailyStepGoal, setDailyStepGoal] = useState("");
     const [loading, setLoading] = useState(false);
 
     const handleRegister = async () => {
-        if (!username || !email || !password || !confirmPassword) {
+        if (
+            !username ||
+            !email ||
+            !password ||
+            !confirmPassword ||
+            !height ||
+            !weight ||
+            !age ||
+            !gender ||
+            !dailyStepGoal
+        ) {
             Alert.alert("Error", "All fields are required");
             return;
         }
@@ -39,7 +58,16 @@ export default function Register() {
                     headers: {
                         "Content-Type": "application/json",
                     },
-                    body: JSON.stringify({ username, password, email }),
+                    body: JSON.stringify({
+                        username,
+                        email,
+                        password,
+                        height: Number(height),
+                        weight: Number(weight),
+                        age: Number(age),
+                        gender,
+                        dailyStepGoal: Number(dailyStepGoal),
+                    }),
                 },
             );
 
@@ -52,10 +80,8 @@ export default function Register() {
                 );
                 return;
             }
-
-            await SecureStore.setItemAsync("userToken", data.token);
-
-            router.replace("/test/hello");
+            
+            router.replace({ pathname: "./register-face", params: { username } });
         } catch (error) {
             Alert.alert("Error", "Network error, please try again");
             console.error("Network error:", error);
@@ -69,61 +95,108 @@ export default function Register() {
             style={styles.container}
             behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
-            <View style={styles.form}>
-                <Text style={styles.title}>Create Account</Text>
-                <Text style={styles.subtitle}>Sign up to get started</Text>
+            <ScrollView
+                contentContainerStyle={styles.scrollContainer}
+                showsVerticalScrollIndicator={false}
+            >
+                <View style={styles.form}>
+                    <Text style={styles.title}>Create Account</Text>
+                    <Text style={styles.subtitle}>Sign up to get started</Text>
 
-                <TextInput
-                    style={styles.input}
-                    placeholder="Username"
-                    placeholderTextColor="#111"
-                    value={username}
-                    onChangeText={setUsername}
-                    autoCapitalize="none"
-                />
-                <TextInput
-                    style={styles.input}
-                    placeholder="Email"
-                    placeholderTextColor="#111"
-                    value={email}
-                    onChangeText={setEmail}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                />
-                <TextInput
-                    style={styles.input}
-                    placeholder="Password"
-                    placeholderTextColor="#111"
-                    value={password}
-                    onChangeText={setPassword}
-                    secureTextEntry
-                />
-                <TextInput
-                    style={styles.input}
-                    placeholder="Confirm Password"
-                    placeholderTextColor="#111"
-                    value={confirmPassword}
-                    onChangeText={setConfirmPassword}
-                    secureTextEntry
-                />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Username"
+                        placeholderTextColor="#111"
+                        value={username}
+                        onChangeText={setUsername}
+                        autoCapitalize="none"
+                    />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Email"
+                        placeholderTextColor="#111"
+                        value={email}
+                        onChangeText={setEmail}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                    />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Password"
+                        placeholderTextColor="#111"
+                        value={password}
+                        onChangeText={setPassword}
+                        secureTextEntry
+                    />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Confirm Password"
+                        placeholderTextColor="#111"
+                        value={confirmPassword}
+                        onChangeText={setConfirmPassword}
+                        secureTextEntry
+                    />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Height (cm)"
+                        placeholderTextColor="#111"
+                        value={height}
+                        onChangeText={setHeight}
+                        keyboardType="numeric"
+                    />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Weight (kg)"
+                        placeholderTextColor="#111"
+                        value={weight}
+                        onChangeText={setWeight}
+                        keyboardType="numeric"
+                    />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Age"
+                        placeholderTextColor="#111"
+                        value={age}
+                        onChangeText={setAge}
+                        keyboardType="numeric"
+                    />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Gender (Male/Female/Other)"
+                        placeholderTextColor="#111"
+                        value={gender}
+                        onChangeText={setGender}
+                    />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Daily Step Goal"
+                        placeholderTextColor="#111"
+                        value={dailyStepGoal}
+                        onChangeText={setDailyStepGoal}
+                        keyboardType="numeric"
+                    />
 
-                <TouchableOpacity
-                    style={[styles.button, loading && styles.buttonDisabled]}
-                    onPress={handleRegister}
-                    disabled={loading}
-                >
-                    <Text style={styles.buttonText}>
-                        {loading ? "Creating account..." : "Register"}
-                    </Text>
-                </TouchableOpacity>
+                    <TouchableOpacity
+                        style={[
+                            styles.button,
+                            loading && styles.buttonDisabled,
+                        ]}
+                        onPress={handleRegister}
+                        disabled={loading}
+                    >
+                        <Text style={styles.buttonText}>
+                            {loading ? "Creating account..." : "Register"}
+                        </Text>
+                    </TouchableOpacity>
 
-                <TouchableOpacity onPress={() => router.push("/login")}>
-                    <Text style={styles.linkText}>
-                        Already have an account?{" "}
-                        <Text style={styles.linkTextBold}>Log in</Text>
-                    </Text>
-                </TouchableOpacity>
-            </View>
+                    <TouchableOpacity onPress={() => router.push("/login")}>
+                        <Text style={styles.linkText}>
+                            Already have an account?{" "}
+                            <Text style={styles.linkTextBold}>Log in</Text>
+                        </Text>
+                    </TouchableOpacity>
+                </View>
+            </ScrollView>
         </KeyboardAvoidingView>
     );
 }
@@ -131,8 +204,10 @@ export default function Register() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        justifyContent: "center",
         backgroundColor: "#fff",
+    },
+    scrollContainer: {
+        paddingVertical: 40,
     },
     form: {
         paddingHorizontal: 24,
@@ -156,13 +231,7 @@ const styles = StyleSheet.create({
         padding: 14,
         fontSize: 15,
         backgroundColor: "#fafafa",
-    },
-    forgotText: {
         color: "#111",
-        fontSize: 14,
-        fontWeight: "600",
-        textAlign: "right",
-        marginTop: -4,
     },
     button: {
         backgroundColor: "#111",

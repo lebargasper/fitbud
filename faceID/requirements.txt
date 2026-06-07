@@ -1,0 +1,15 @@
+# FaceID – model requirements
+# Python 3.12
+
+numpy==1.26.4
+pandas
+opencv-python
+Pillow
+albumentations
+scikit-learn
+torch
+torchvision
+facenet-pytorch
+flask
+matplotlib
+pytest

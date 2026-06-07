@@ -1,0 +1,42 @@
+name: Preprocessing Pipeline Tests
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+      - KAN-38-data-pipeline-member1
+  pull_request:
+    branches:
+      - main
+      - dev
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v3
+
+      - name: Nastavi Python 3.12
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.12"
+
+      - name: Namesti odvisnosti
+        run: |
+          cd faceID
+          pip install -r requirements.txt
+          pip install pytest pandas
+
+      - name: Prenesi DNN model fajle
+        run: |
+          cd faceID
+          python3 -c "import urllib.request; urllib.request.urlretrieve('https://raw.githubusercontent.com/opencv/opencv/master/samples/dnn/face_detector/deploy.prototxt', 'scripts/deploy.prototxt')"
+          python3 -c "import urllib.request; urllib.request.urlretrieve('https://github.com/opencv/opencv_3rdparty/raw/dnn_samples_face_detector_20170830/res10_300x300_ssd_iter_140000.caffemodel', 'scripts/res10_300x300_ssd_iter_140000.caffemodel')"
+
+      - name: Zaženi teste
+        run: |
+          cd faceID
+          pytest tests/test_pipeline.py -v

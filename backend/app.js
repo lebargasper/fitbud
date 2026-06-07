@@ -10,6 +10,10 @@ dotenv.config();
 
 var indexRouter = require("./routes/index");
 var userRouter = require("./routes/userRoutes");
+const weatherRoutes = require("./routes/weatherRoutes");
+const runRoutes = require("./routes/runRoutes");
+const calorieRouter = require("./routes/calorieRoutes");
+const { initMQTT } = require("./services/mqttService");
 
 var mongoose = require("mongoose");
 mongoose.set("strictQuery", false);
@@ -26,13 +30,15 @@ db.on("error", console.error.bind(console, "MongoDB connection error:"));
 
 var app = express();
 
+initMQTT();
+
 // view engine setup
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "hbs");
 
 app.use(logger("dev"));
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ limit: "50mb", extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
 app.use(
@@ -45,6 +51,9 @@ app.use(
 
 app.use("/", indexRouter);
 app.use("/user", userRouter);
+app.use("/weather", weatherRoutes);
+app.use("/run", runRoutes);
+app.use("/", calorieRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {

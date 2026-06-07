@@ -15,8 +15,9 @@ router.get("/:id", runController.show);
 /*
  * POST
  */
-router.post("/", runController.create);
-
+router.post("/start", runController.create);
+router.post("/:id/stop", runController.stop);
+router.post("/:id/location", runController.location);
 /*
  * PUT
  */

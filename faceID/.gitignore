@@ -1,0 +1,11 @@
+data/raw/
+data/processed/
+data/augmented/
+results/confusion_matrix.png
+results/det_curve.png
+*.jpg
+*.png
+*.jpeg
+__pycache__/
+*.pyc
+.env

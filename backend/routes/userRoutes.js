@@ -9,6 +9,7 @@ router.get("/:id", userController.show);
 
 router.post("/register", userController.create);
 router.post("/login", userController.login);
+router.post("/loginWeb", userController.loginWeb);
 
 router.put("/:id", userController.update);
 
