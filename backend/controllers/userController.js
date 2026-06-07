@@ -139,7 +139,7 @@ module.exports = {
                 }
 
                 try {
-                    const flaskResponse = await fetch("http://localhost:5000/identify", {
+                    const flaskResponse = await fetch("http://host.docker.internal:5000/identify", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
