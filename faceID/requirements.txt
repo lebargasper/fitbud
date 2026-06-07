@@ -11,3 +11,4 @@ torch
 torchvision
 facenet-pytorch
 flask
+matplotlib
