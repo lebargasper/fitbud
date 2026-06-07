@@ -87,7 +87,7 @@ export default function Register() {
             connectMQTT(id!, () => {
                 startLocationTracking(id!, publishLocation);
             });
-            router.replace("/main/hello");
+            router.replace("/login");
         } catch (error) {
             Alert.alert("Error", "Network error, please try again");
             console.error("Network error:", error);
