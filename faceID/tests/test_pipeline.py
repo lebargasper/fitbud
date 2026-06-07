@@ -25,7 +25,6 @@ def dummy_augmented_dir(tmp_path):
 
 # for preprocessing.py
 def test_convert_color_space_shape(dummy_image):
-    """Pretvorba BGR→RGB ohrani dimenzije."""
     rgb = convert_color_space(dummy_image)
     assert rgb.shape == dummy_image.shape
 
@@ -34,3 +33,9 @@ def test_augment_image_count(dummy_image):
     pipeline = get_augmentation_pipeline()
     augmented = augment_image(dummy_image, pipeline, num=8)
     assert len(augmented) == 8
+
+# for split dataset
+def test_split_list_count():
+    items = list(range(100))
+    train, val, test = split_list(items, 0.70, 0.15)
+    assert len(train) + len(val) + len(test) == 100
