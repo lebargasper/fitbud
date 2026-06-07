@@ -112,8 +112,6 @@ module.exports = {
     },
 
     login: function (req, res, next) {
-//        console.log("Prejeti podatki na backendu:", req.body);
-
         userModel.authenticate(
             req.body.username,
             req.body.password,
@@ -176,6 +174,42 @@ module.exports = {
                     return res.status(500).json({ error: "FaceID strežnik ni dosegljiv." });
                 }
             },
+        );
+    },
+
+    loginWeb: function (req, res, next) {
+        userModel.authenticate(
+            req.body.username,
+            req.body.password,
+            function (err, user) {
+                if (err || !user) {
+                    return res.status(401).json({ message: "Wrong username or password" });
+                }
+
+                userModel.findOneAndUpdate(
+                    { _id: user._id },
+                    { lastLogin: new Date() },
+                    function (updateErr) {
+                        if (updateErr) console.error("lastLogin update failed:", updateErr);
+                    }
+                );
+
+                var token = jwt.sign(
+                    { userId: user._id, username: user.username },
+                    process.env.JWT_SECRET || "skrivnost",
+                    { expiresIn: "7d" }
+                );
+
+                return res.json({
+                    message: "Login successful",
+                    token: token,
+                    user: {
+                        id: user._id,
+                        username: user.username,
+                        email: user.email,
+                    },
+                });
+            }
         );
     },
 
