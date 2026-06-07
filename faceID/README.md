@@ -219,7 +219,101 @@ python3 model/identify.py --mode identify --image pot/do/slike.jpg
 
 ---
 
-## Avtor
+## REST API in CI/CD integracija
 
-**Gašper Lebar - član 1** – zajem, predobdelava in augmentacija podatkov
-**Jernej Rogač - član 2** – izbira pristopa, priprava modela, učenje in hiperparametri
+Ta del vzpostavlja komunikacijo med FaceID sistemom in zunanjimi aplikacijami (mobilna aplikacija) ter skrbi za avtomatizirano testiranje in produkcijski deploy celotnega podsistema.
+
+### Zagon API strežnika (Flask)
+
+FaceID logika je izpostavljena preko Flask REST API-ja, ki teče na portu `5000`. API sprejme sliko in uporabniško ime ter vrne JSON odgovor o uspešnosti avtentikacije.
+
+#### Produkcijski zagon z Dockerjem (priporočeno)
+
+```bash
+docker-compose up --build
+```
+
+#### Ročni zagon za razvoj
+
+```bash
+# Windows
+py api.py
+
+# macOS / Linux
+python3 api.py
+```
+
+### API Dokumentacija
+
+#### `POST /identify` – Identifikacija uporabnika
+
+**Format podatkov:** JSON
+
+**Zahteva:**
+
+```json
+{
+  "username": "gasper",
+  "image": "data:image/jpeg;base64,/9j/4AAQSkZJRg..."
+}
+```
+
+**Uspešen odgovor (200):**
+
+```json
+{
+  "authenticated": true,
+  "user": "gasper",
+  "similarity": 0.9312
+}
+```
+
+**Zavrnjen odgovor (400 / 401):**
+
+```json
+{
+  "authenticated": false,
+  "error": "Manjkajo podatki ali obraz ni prepoznan"
+}
+```
+
+### Integracija z mobilno aplikacijo (Expo / React Native)
+
+Mobilna aplikacija dostopa do API-ja preko lokalnega IP naslova računalnika (`EXPO_PUBLIC_BACKEND_IP`).
+
+```javascript
+const response = await fetch(`http://${EXPO_PUBLIC_BACKEND_IP}:5000/identify`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ username: user, image: base64Image })
+});
+const data = await response.json();
+```
+
+### Avtomatizirano testiranje in CI/CD
+
+Vzpostavljen je ločen avtomatiziran cevovod preko GitHub Actions, razdeljen na dve stopnji:
+
+#### 1. Preverjanje kode in testi (`api-test.yml`)
+
+Ob vsakem `git push` v mapi `faceID/` na vejah `dev` ali `main` se avtomatsko zažene testno okolje.
+
+- Orodje: `pytest`
+- Lokacija testov: `faceID/tests/`
+- Preveri obnašanje API-ja ob robnih pogojih (prazni podatki, manjkajoče slike)
+
+#### 2. Avtomatski deploy (`api-deploy.yml`)
+
+Če so vsi testi uspešno prestani, se sproži CD faza:
+
+- GitHub Actions se prijavi v skupni DockerHub račun z zaščitenimi žetoni (`DOCKERHUB_TOKEN`)
+- Zgradi se sveža Docker slika za FaceID modul
+- Slika se potisne v skupni repozitorij kot `fitbud-faceid:latest`
+
+---
+
+## Avtorji
+
+**Gašper Lebar – član 1** – zajem, predobdelava in augmentacija podatkov  
+**Jernej Rogač – član 2** – izbira pristopa, priprava modela, učenje in hiperparametri  
+**Jan Casar - Član 3** – REST API in CI/CD integracija

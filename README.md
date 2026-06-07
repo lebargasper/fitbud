@@ -18,8 +18,6 @@ Uporabnik lahko:
 - analiza GPS podatkov (razdalja, tempo, pot)
 - integracija vremenskih podatkov
 - pametna priporočila vadbe (outdoor / indoor)
-- motivacija za redno vadbo
-- prikaz statistike napredka
 
 ---
 
@@ -27,8 +25,7 @@ Uporabnik lahko:
 
 ### Uporabnikovi podatki
 - osnovni profil (starost, spol, višina, teža)
-- nivo telesne pripravljenosti
-- zgodovina aktivnosti
+
 
 **Namen:** personalizacija in izračun statistike (npr. kalorije, napredek)
 
@@ -79,7 +76,6 @@ Uporabnik dobi:
 - porabljene kalorije
 - zgodovino aktivnosti
 - priporočila vadbe glede na vreme
-- tedenski/mesečni napredek
 
 ---
 
