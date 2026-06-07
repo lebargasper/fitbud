@@ -1,0 +1,30 @@
+name: FaceID API Test
+
+on:
+  push:
+    branches: [ "dev", "main" ]
+    paths:
+      - 'faceID/**'
+      - '.github/workflows/api-test.yml'
+
+jobs:
+  run-tests:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout kode
+      uses: actions/checkout@v4
+
+    - name: Nastavi Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+
+    - name: Namesti odvisnosti za FaceID
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r faceID/requirements.txt pytest
+
+    - name: Zaženi teste
+      run: |
+        cd faceID
+        pytest

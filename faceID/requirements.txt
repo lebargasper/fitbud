@@ -12,3 +12,4 @@ torchvision
 facenet-pytorch
 flask
 matplotlib
+pytest
