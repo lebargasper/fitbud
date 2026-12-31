@@ -1,0 +1,23 @@
+{
+    "runs": [
+        {
+            "id": "a",
+            "startTime": 1767261600,
+            "endTime": 1767262200,
+            "points": [
+                { "lat": 46.6213, "lng": 16.3201, "timestamp": 1767261605 },
+                { "lat": 46.6222, "lng": 16.3201, "timestamp": 1767261635 }
+            ]
+        },
+        {
+            "id": "b",
+            "startTime": 1767348000,
+            "endTime": 1767349200,
+            "points": [
+                { "lat": 46.6213, "lng": 16.3201, "timestamp": 1767348005 },
+                { "lat": 46.6213, "lng": 16.3214, "timestamp": 1767348035 }
+            ]
+        },
+        { "id": "c", "startTime": 1767434400, "endTime": 1767434700, "points": [] }
+    ]
+}
