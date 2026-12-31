@@ -53,6 +53,7 @@ app.use("/", indexRouter);
 app.use("/user", userRouter);
 app.use("/weather", weatherRoutes);
 app.use("/run", runRoutes);
+app.use("/api/analysis", require("./routes/analysisRoutes"));
 app.use("/", calorieRouter);
 
 // catch 404 and forward to error handler
