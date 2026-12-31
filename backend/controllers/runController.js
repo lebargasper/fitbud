@@ -1,4 +1,5 @@
 var RunModel = require("../models/runModel.js");
+const { addRoutePoint } = require("../services/routeService");
 
 /**
  * runController.js
@@ -47,7 +48,7 @@ module.exports = {
      * runController.list()
      */
     list: function (req, res) {
-        RunModel.find(function (err, runs) {
+        RunModel.find({ userId: req.user.userId }, function (err, runs) {
             if (err) {
                 return res.status(500).json({
                     message: "Error when getting run.",
@@ -65,7 +66,7 @@ module.exports = {
     show: function (req, res) {
         var id = req.params.id;
 
-        RunModel.findOne({ _id: id }, function (err, run) {
+        RunModel.findOne({ _id: id, userId: req.user.userId }, function (err, run) {
             if (err) {
                 return res.status(500).json({
                     message: "Error when getting run.",
@@ -88,12 +89,8 @@ module.exports = {
      */
     // POST /run/start
     create: function (req, res) {
-        const { userId } = req.body;
-
-        if (!userId) return res.status(400).json({ message: "userId is required" });
-
         var run = new RunModel({
-            userId,
+            userId: req.user.userId,
             startTime: new Date(),
             status: "active",
         });
@@ -105,32 +102,34 @@ module.exports = {
     },
 
     // POST /run/:id/location
-    location: function (req, res) {
+    location: async function (req, res) {
         const { lat, lng, timestamp } = req.body;
 
         if (!lat || !lng) return res.status(400).json({ message: "lat and lng are required" });
 
-        RunModel.findOne({ _id: req.params.id }, function (err, run) {
-            if (err) return res.status(500).json({ message: "Error when getting run.", error: err });
-            if (!run) return res.status(404).json({ message: "No such run" });
-            if (run.status !== "active") return res.status(400).json({ message: "Run is not active" });
+        const filter = { _id: req.params.id, userId: req.user.userId };
 
-            run.route.push({
+        try {
+            const saved = await addRoutePoint(filter, {
                 lat,
                 lng,
                 timestamp: timestamp ? new Date(timestamp) : new Date(),
             });
+            if (saved) return res.json({ message: "Location saved", points: saved.route.length });
 
-            run.save(function (err, run) {
-                if (err) return res.status(500).json({ message: "Error when saving location", error: err });
-                return res.json({ message: "Location saved", points: run.route.length });
-            });
-        });
+            const run = await RunModel.findOne(filter);
+            if (!run) return res.status(404).json({ message: "No such run" });
+            if (run.status !== "active") return res.status(400).json({ message: "Run is not active" });
+
+            return res.json({ message: "Location already saved", points: run.route.length });
+        } catch (err) {
+            return res.status(500).json({ message: "Error when saving location", error: err });
+        }
     },
-    
+
     // POST /run/:id/stop
     stop: function (req, res) {
-        RunModel.findOne({ _id: req.params.id }, function (err, run) {
+        RunModel.findOne({ _id: req.params.id, userId: req.user.userId }, function (err, run) {
             if (err) return res.status(500).json({ message: "Error when getting run.", error: err });
             if (!run) return res.status(404).json({ message: "No such run" });
             if (run.status !== "active") return res.status(400).json({ message: "Run already finished" });
@@ -156,7 +155,7 @@ module.exports = {
     update: function (req, res) {
         var id = req.params.id;
 
-        RunModel.findOne({ _id: id }, function (err, run) {
+        RunModel.findOne({ _id: id, userId: req.user.userId }, function (err, run) {
             if (err) {
                 return res.status(500).json({
                     message: "Error when getting run",
@@ -189,11 +188,17 @@ module.exports = {
     remove: function (req, res) {
         var id = req.params.id;
 
-        RunModel.findByIdAndRemove(id, function (err, run) {
+        RunModel.findOneAndRemove({ _id: id, userId: req.user.userId }, function (err, run) {
             if (err) {
                 return res.status(500).json({
                     message: "Error when deleting the run.",
                     error: err,
+                });
+            }
+
+            if (!run) {
+                return res.status(404).json({
+                    message: "No such run",
                 });
             }
 

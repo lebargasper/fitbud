@@ -1,6 +1,10 @@
 var express = require("express");
 var router = express.Router();
 var runController = require("../controllers/runController.js");
+const auth = require("../middleware/auth");
+
+// Vse poti za teke zahtevajo prijavo
+router.use(auth);
 
 /*
  * GET

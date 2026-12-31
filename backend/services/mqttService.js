@@ -1,5 +1,6 @@
 const mqtt = require("mqtt");
 const RunModel = require("../models/runModel");
+const { addRoutePoint } = require("./routeService");
 
 const LOCAL_IP = process.env.MQTT_BROKER_IP || "mqtt-broker";
 const brokerUrl = `mqtt://${LOCAL_IP}:1883`;
@@ -34,20 +35,24 @@ function initMQTT() {
             const { user_id, lat, lng, timestamp } = data;
 
             // Najdi aktiven run za tega userja
-            const run = await RunModel.findOne({
+            const activeRun = await RunModel.findOne({
                 userId: user_id,
                 status: "active",
-            });
+            }).sort({ startTime: -1 });
 
-            if (!run) return; // Ni aktivnega runa, ignoriraj
+            if (!activeRun) return;
 
-            run.route.push({
-                lat,
-                lng,
-                timestamp: timestamp ? new Date(timestamp) : new Date(),
-            });
+            const run = await addRoutePoint(
+                { _id: activeRun._id },
+                {
+                    lat,
+                    lng,
+                    timestamp: timestamp ? new Date(timestamp) : new Date(),
+                },
+            );
 
-            await run.save();
+            if (!run) return; // Točka je že shranjena (prišla po HTTP)
+
             console.log(`Lokacija shranjena za run ${run._id} (${run.route.length} točk)`);
         } catch (err) {
             console.error("MQTT message napaka:", err);
