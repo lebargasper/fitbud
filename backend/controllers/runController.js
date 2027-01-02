@@ -47,17 +47,27 @@ module.exports = {
     /**
      * runController.list()
      */
-    list: function (req, res) {
-        RunModel.find({ userId: req.user.userId }, function (err, runs) {
-            if (err) {
-                return res.status(500).json({
-                    message: "Error when getting run.",
-                    error: err,
-                });
+    list: async function (req, res) {
+        const filter = { userId: req.user.userId };
+        try {
+            if (req.query.page === undefined) {
+                return res.json(await RunModel.find(filter));
             }
 
-            return res.json(runs);
-        });
+            const page = Number(req.query.page);
+            const limit = 15;
+            if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(page * limit)) {
+                return res.status(400).json({ message: "Invalid page." });
+            }
+            const [runs, total] = await Promise.all([
+                RunModel.find(filter).sort({ startTime: -1, _id: -1 })
+                    .skip((page - 1) * limit).limit(limit).lean(),
+                RunModel.countDocuments(filter),
+            ]);
+            return res.json({ runs, total, hasMore: page * limit < total });
+        } catch (err) {
+            return res.status(500).json({ message: "Error when getting runs." });
+        }
     },
 
     /**

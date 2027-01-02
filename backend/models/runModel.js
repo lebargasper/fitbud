@@ -50,4 +50,6 @@ var runchema = new Schema(
     },
 );
 
+runchema.index({ userId: 1, startTime: -1, _id: -1 });
+
 module.exports = mongoose.model("run", runchema);

@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import mqtt from 'mqtt';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import RunAnalysis from './RunAnalysis';
 
 const customMarkerIcon = L.divIcon({
   className: 'custom-gps-marker',
@@ -63,6 +64,37 @@ function Home() {
   const mqttClientRef = useRef(null);
   const [historyRuns, setHistoryRuns] = useState([]);
   const [selectedRun, setSelectedRun] = useState(null);
+  const [nextPage, setNextPage] = useState(1);
+  const [totalRuns, setTotalRuns] = useState(0);
+  const [loadingRuns, setLoadingRuns] = useState(false);
+  const [runsError, setRunsError] = useState(false);
+
+  const loadRuns = useCallback(async (page) => {
+    setLoadingRuns(true);
+    setRunsError(false);
+    try {
+      const token = localStorage.getItem('userToken');
+      const response = await fetch(`http://localhost:3000/run?page=${page}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (response.status === 401) return navigate('/login');
+      if (!response.ok) throw new Error('Could not load runs');
+      const { runs, total, hasMore } = await response.json();
+      if (!Array.isArray(runs)) throw new Error('Unexpected run history response');
+      setHistoryRuns(previous => {
+        if (page === 1) return runs;
+        const ids = new Set(previous.map(run => run._id));
+        return [...previous, ...runs.filter(run => !ids.has(run._id))];
+      });
+      if (page === 1) setSelectedRun(runs[0] || null);
+      setTotalRuns(total);
+      setNextPage(hasMore ? page + 1 : null);
+    } catch (err) {
+      setRunsError(true);
+    } finally {
+      setLoadingRuns(false);
+    }
+  }, [navigate]);
   const [onlineUsers, setOnlineUsers] = useState(new Set());
 
   const [selectedDate, setSelectedDate] = useState(getTodayString());
@@ -124,21 +156,7 @@ function Home() {
         const userData = await profileResponse.json();
         setUser(userData);
 
-        try {
-          const runResponse = await fetch('http://localhost:3000/run', {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
-          });
-          if (runResponse.ok) {
-            const allRuns = await runResponse.json();
-            const userRuns = allRuns.filter(run => run.userId === userData._id);
-            if (userRuns.length > 0) {
-              userRuns.sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
-              setHistoryRuns(userRuns);
-              setSelectedRun(userRuns[0]);
-            }
-          }
-        } catch (err) { console.error(err); }
+        loadRuns(1);
 
         setupMQTT(userData._id);
       } catch (error) { console.error(error); } finally { setLoading(false); }
@@ -147,7 +165,7 @@ function Home() {
     fetchData();
 
     return () => { if (mqttClientRef.current) mqttClientRef.current.end(); };
-  }, [navigate]);
+  }, [navigate, loadRuns]);
 
   useEffect(() => {
     const fetchCalories = async () => {
@@ -440,9 +458,11 @@ function Home() {
         </div>
 
         <div className="section-card" style={{ marginTop: '20px' }}>
-          <h3 className="section-title">Your Running History ({historyRuns.length})</h3>
+          <h3 className="section-title">Your Running History {totalRuns > 0 && `(${historyRuns.length} of ${totalRuns})`}</h3>
+          <RunAnalysis />
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '200px', overflowY: 'auto' }}>
-            {historyRuns.length === 0 ? <p style={{ color: '#888', fontStyle: 'italic' }}>No runs recorded yet.</p> : historyRuns.map((run) => {
+            {!loadingRuns && !runsError && historyRuns.length === 0 && <p>No runs recorded yet.</p>}
+            {historyRuns.map((run) => {
               const isSelected = selectedRun?._id === run._id;
               return (
                 <div key={run._id} onClick={() => setSelectedRun(run)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderRadius: '12px', backgroundColor: isSelected ? '#f0f3ff' : '#f9f9f9', border: isSelected ? '2px solid #4f46e5' : '1px solid #eee', cursor: 'pointer' }}>
@@ -452,6 +472,13 @@ function Home() {
               );
             })}
           </div>
+          {runsError && <p role="alert">Could not load your running history.</p>}
+          {nextPage && (
+            <button type="button" disabled={loadingRuns} onClick={() => loadRuns(nextPage)}
+              style={{ marginTop: 12, padding: '10px 16px', background: '#f0f3ff', color: '#4338ca', border: 0, borderRadius: 10, fontWeight: 600, cursor: loadingRuns ? 'wait' : 'pointer' }}>
+              {loadingRuns ? 'Loading runs…' : runsError ? 'Try again' : 'Load more runs'}
+            </button>
+          )}
         </div>
 
       </div>
